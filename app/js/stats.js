@@ -36,14 +36,11 @@ const Stats = {
       ...trio("wpm", (r) => r.wpm, ""), ...trio("raw wpm", (r) => r.raw, ""), ...trio("accuracy", (r) => r.acc, "%"), ...trio("consistency", (r) => r.consistency, "%"));
   },
 
+  graph: { of: "", measure: "wpm", range: "all", view: null, pick: null, hide: {} },
   progress(rows) {
-    const text = rows.filter((r) => r.mode !== "alphabet");
-    const xs = (this.filter === "all" && text.length ? text : rows).slice(0, 1000).reverse();
-    const avg = xs.map((_, i) => { const w = xs.slice(Math.max(0, i - 9), i + 1); return w.reduce((a, r) => a + r.wpm, 0) / w.length; });
-    const day = (r) => new Date(r.at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-    return el("div.block", {}, el("h2", {}, "Speed over time"), lineChart({ height: 240,
-      lines: [{ name: "wpm, each test", color: "var(--sub)", values: xs.map((r) => r.wpm), dots: true }, { name: "average of 10 tests", color: "var(--main)", width: 3, values: avg }],
-      labels: xs.map(day), tip: (i) => `${day(xs[i])}, ${xs[i].mode} ${xs[i].mode2}\nwpm ${fixed(xs[i].wpm, 1)}\naverage ${fixed(avg[i], 1)}\naccuracy ${fixed(xs[i].acc)}%` }));
+    const text = rows.filter((r) => r.mode !== "alphabet"), of = `${this.session}/${this.filter}`;
+    if (this.graph.of !== of) Object.assign(this.graph, { of, range: "all", view: null, pick: null }); // other tests: start zoomed out
+    return el("div.block", {}, el("h2", {}, "Progress over time"), historyGraph((this.filter === "all" && text.length ? text : rows).slice().reverse(), this.graph));
   },
 
   bests(all) {

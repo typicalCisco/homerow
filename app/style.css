@@ -96,6 +96,25 @@ svg.chart { width: 100%; height: auto; display: block; font-size: 11px; }
 .chart text { fill: var(--dim); } .chart .grid { stroke: var(--sub); opacity: .25; }
 .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--dim); }
 .legend i { display: inline-block; width: 16px; height: 3px; margin-right: 7px; vertical-align: middle; border-radius: 2px; }
+.graphbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 12px 0; font-size: 13px; }
+.graphbar button:disabled, .pick button:disabled { opacity: .4; pointer-events: none; }
+.graph { cursor: crosshair; touch-action: pan-y; user-select: none; border-radius: 6px; }
+.graph .dots { stroke: var(--sub); stroke-linecap: round; fill: none; }
+.graph .average { stroke: var(--main); stroke-width: 3; stroke-linejoin: round; fill: none; pointer-events: none; }
+.graph .best { fill: none; stroke: var(--text); stroke-width: 1.5; } .graph .bestname { fill: var(--text); }
+.graph .guide { stroke: var(--dim); } .graph .hover, .graph .picked { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
+.graph .select { fill: var(--main); opacity: .18; }
+.strip { margin-top: 6px; cursor: grab; touch-action: none; }
+.strip .track { fill: var(--alt); } .strip .small { fill: none; stroke: var(--dim); stroke-width: 1.5; }
+.strip .window { fill: var(--main); fill-opacity: .12; stroke: var(--main); stroke-opacity: .6; } .strip .handle { fill: var(--main); cursor: ew-resize; }
+.graph + .strip + .legend { margin: 10px 0 6px; gap: 6px; }
+.legend button[aria-pressed=true] { color: var(--dim); } .legend button[aria-pressed=false] { text-decoration: line-through; opacity: .6; }
+.legend .key-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--sub); } .legend .key-average i { background: var(--main); }
+.seen { max-width: none; }
+.pick { min-height: 134px; margin-top: 12px; background: var(--alt); border-radius: 8px; padding: 14px 16px; }
+.pickhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .pickhead b { font-weight: 500; } .pickhead span { color: var(--dim); margin-right: auto; }
+.pickhead .btn { background: var(--bg); padding: 4px 12px; font-size: 13px; } .pickhead .btn:hover { background: var(--text); }
+.pick .facts { margin: 12px 0 0; }
 #tip { position: fixed; pointer-events: none; background: var(--text); color: var(--bg); border-radius: 6px; padding: 5px 10px; font-size: 13px; white-space: pre; z-index: 9; }
 
 #lessonbar { text-align: center; }

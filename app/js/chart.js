@@ -1,4 +1,4 @@
-// Two small SVG line charts: one test second by second, and progress over many tests.
+// A small SVG line chart: one test second by second. The stats graph is in graph.js.
 const NS = "http://www.w3.org/2000/svg";
 const svg = (tag, attrs = {}, ...kids) => {
   const n = document.createElementNS(NS, tag);
