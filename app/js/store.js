@@ -1,5 +1,5 @@
 // Everything saved on this computer. Settings and key statistics are in localStorage,
-// results in IndexedDB. Nothing is ever sent anywhere.
+// results in IndexedDB. Your data is never sent anywhere.
 (function (root) {
   const DEFAULTS = {
     mode: "time", time: 15, words: 25, quote: "all", alphabet: "a to z", topic: "all", sentences: 3, doseTopic: "all", codeLang: "python", codeKind: "snippets",

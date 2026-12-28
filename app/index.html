@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: 'unsafe-inline'; connect-src https://raw.githubusercontent.com/typicalCisco/; form-action 'none'">
 <title>Homerow</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -17,6 +17,7 @@
   <nav>
     <button data-go="test">type</button>
     <button data-go="lessons">lessons</button>
+    <button data-go="doses">doses</button>
     <button data-go="stats">stats</button>
     <button data-go="settings">settings</button>
   </nav>
@@ -40,6 +41,7 @@
     <textarea id="input" aria-label="Typing input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
   </section>
   <section id="lessons" hidden></section>
+  <section id="doses" hidden></section>
   <section id="stats" hidden></section>
   <section id="settings" hidden></section>
 </main>
@@ -77,6 +79,7 @@
 <script src="js/test.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/dose.js"></script>
+<script src="js/library.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/main.js"></script>

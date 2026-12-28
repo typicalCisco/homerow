@@ -23,11 +23,12 @@ function commands() {
   const s = settings, list = [];
   const add = (name, run, on = false, theme = null) => list.push({ name, run, on, theme });
   for (const m of MODES) add(`mode: ${m}`, () => setMode(m), s.mode === m);
-  for (const p of ["test", "lessons", "stats", "settings"]) add(`go to ${p === "test" ? "typing" : p}`, () => { Test.lesson = null; go(p); });
+  for (const p of ["test", "lessons", "doses", "stats", "settings"]) add(`go to ${p === "test" ? "typing" : p}`, () => { Test.lesson = null; go(p); });
   for (const k of ["punctuation", "numbers", "weakKeys"]) add(`${k === "weakKeys" ? "weak keys" : k}: ${s[k] ? "turn off" : "turn on"}`, () => setSetting(k, !s[k]));
   for (const x of Store.sessions.get().list) add(`session: ${x.name}`, () => useSession(x.id), x.id === Store.sessions.current().id);
   add("session: new", newSession);
   add("code: programming symbols", () => { s.codeKind = "symbols"; setMode("code"); }, s.mode === "code" && s.codeKind === "symbols");
+  add("get new doses", () => { Test.lesson = null; go("doses"); Library.update(); });
   add("add your own sentences", () => { s.topic = "mine"; setMode("sentences"); editSentences(); });
   if (Lessons.personal()) add("lesson: your weak spots", () => Lessons.startPersonal());
   const slow = Lessons.slowGroups();
@@ -65,6 +66,6 @@ function drawSettings() {
         Object.keys(WORDS).map((l) => el("option", { value: l, selected: l === s.language }, listName(l)))))),
     ...OPTIONS.map((o) => el("div.set", {}, el("span", {}, o.name), el("span.note", {}, o.note ?? ""),
       el("div.ctl.seg", {}, o.values.map((v) => el("button", { "aria-pressed": String(s[o.key] === v), onclick: () => change(o.key, v) }, say(v)))))),
-    el("p.note", { style: "margin-top:24px;font-size:13px" }, "Homerow is made by Cisc and is free software (GPL-3.0). Word lists and quotes come from Monkeytype (GPL-3.0). This app is separate from Monkeytype and works fully offline."));
+    el("p.note", { style: "margin-top:24px;font-size:13px" }, "Homerow is made by Cisc and is free software (GPL-3.0). Word lists and quotes come from Monkeytype (GPL-3.0). This app is separate from Monkeytype and works offline. It goes online only when you press \"Get new doses\"."));
   scrollTo(0, scroll);
 }

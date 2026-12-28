@@ -1,5 +1,5 @@
 // Wires the keyboard to the app and starts it.
-Object.assign(pages, { test: () => Test.restart(), lessons: () => Lessons.draw(), stats: () => Stats.draw(), settings: drawSettings });
+Object.assign(pages, { test: () => Test.restart(), lessons: () => Lessons.draw(), doses: () => Library.draw(), stats: () => Stats.draw(), settings: drawSettings });
 
 const input = $("#input");
 input.addEventListener("beforeinput", (e) => {
@@ -62,6 +62,7 @@ $("#themename").onclick = () => Palette.open("theme: ");
   applyLook();
   await document.fonts.load("400 32px 'Roboto Mono'");
   await Store.results.all().catch(() => toast("Your saved results could not be opened."));
+  await Dose.start().catch(() => toast("Your downloaded doses could not be opened."));
   drawSessions();
   drawBadge();
   go("test");

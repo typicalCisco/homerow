@@ -274,7 +274,7 @@ const Test = {
       else {
         const row = { id: crypto.randomUUID?.() ?? `hr-${Date.now()}`, at: Date.now(), wpm: +r.wpm.toFixed(2), raw: +r.raw.toFixed(2),
           acc: +r.acc.toFixed(2), consistency: +r.consistency.toFixed(2), chars: r.chars, duration: +r.duration.toFixed(2),
-          restarts: this.restarts, wasted: +this.wasted.toFixed(2), difficulty: settings.difficulty, source: "homerow", session: Store.sessions.current().name, ...plan.info, ...(t.zen ? {} : { text: plan.key }) };
+          restarts: this.restarts, wasted: +this.wasted.toFixed(2), difficulty: settings.difficulty, source: "homerow", session: Store.sessions.current().name, ...plan.info, ...(t.zen ? {} : { text: plan.key }), ...(plan.dose ? { dose: plan.dose.id } : {}) };
         this.restarts = 0;
         this.wasted = 0;
         try {
@@ -300,7 +300,7 @@ const Test = {
     const again = (fn, label, key) => el("button.btn", { onclick: fn }, label, key ? el("span", {}, " ", el("kbd", {}, key)) : null);
     const next = lesson
       ? (passed ? again(() => Lessons.next(), Lessons.nextLabel(lesson), "enter") : again(() => this.restart(), "Try again", "enter"))
-      : again(() => this.restart(), plan.dose ? "Another dose" : "Next test", "enter");
+      : again(() => this.restart(), plan.dose && settings.mode === "daily" ? "Another dose" : "Next test", "enter");
     $("#typing").hidden = true;
     $("#result").hidden = false;
     if (plan.dose) this.drawConfig();
@@ -332,11 +332,12 @@ const Test = {
         missed.length && !lesson ? again(() => this.again(toWords(Array.from({ length: 24 }, (_, i) => missed[i % missed.length]).sort(() => Math.random() - 0.5))), `Practise ${missed.length} missed`) : null,
         verdict?.missed.length ? again(() => this.again(Lessons.fix(lesson, verdict)), "Drill what I missed")
           : verdict?.groups?.length > 4 ? again(() => this.again(Lessons.fix(lesson, verdict)), "Drill my slowest groups") : null,
-        lesson ? again(() => { this.lesson = null; go("lessons"); }, "All lessons") : null));
+        lesson ? again(() => { this.lesson = null; go("lessons"); }, "All lessons") : null,
+        plan.dose ? again(() => go("doses"), "Your doses") : null));
   },
 
   /** Type these words next. from: the test they came from, to repeat it with its time limit. */
-  again(words, { key, limitMs, more } = {}) { this.repeat = { words, key, limitMs, more }; this.restart({ keep: true }); },
+  again(words, { key, limitMs, more, dose } = {}) { this.repeat = { words, key, limitMs, more, dose }; this.restart({ keep: true }); },
 
   // --- the bar above the test ----------------------------------------------------
   drawConfig() {

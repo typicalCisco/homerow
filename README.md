@@ -10,10 +10,11 @@ An offline typing app in the style of [Monkeytype](https://monkeytype.com), with
 - Your fastest and slowest words, three-word runs and letter groups
 - A second caret to race: your usual speed, or your best on that exact text when you repeat it
 - Drills and a lesson built from the keys you miss most
-- A daily dose: one short fact a day to type
+- A daily dose: one short fact a day to type, and a page to reread the ones you have typed, with your speeds
+- A button that downloads new doses when you want them
 - Word lists in 22 languages, and your Monkeytype history if you import its CSV
 
-Everything you type stays on your computer. There is no account, and it works without internet.
+Everything you type stays on your computer. There is no account, and it works without internet. The app goes online only when you press **Get new doses**, which downloads `doses.json` from this repository and sends nothing about you.
 
 ## Install on Windows
 
@@ -46,7 +47,7 @@ They live in `~/.local/share/homerow/profile` on Linux and `%LOCALAPPDATA%\Homer
 There is no build step. Edit a file and open `app/index.html` in a browser.
 
 - `app/js/content.js`: lessons and code snippets
-- `app/js/reading.js`: practice sentences and daily doses
+- `app/js/reading.js`: practice sentences and daily doses. After changing a dose, run `node tools/doses.js`; once `doses.json` is in the main branch, the button delivers it
 - `app/js/themes.js`: themes
 - `app/js/store.js`: default settings
 - `tools/build-data.py`: which Monkeytype word lists are included

@@ -1,0 +1,437 @@
+{
+ "homerow": "doses",
+ "doses": [
+  {
+   "id": "the-spacing-effect",
+   "topic": "mind",
+   "title": "The spacing effect",
+   "text": "You remember more when you spread study over several days than when you cram the same hours into one. Each return, just as the memory starts to fade, makes it stronger. Four short sessions beat one long night."
+  },
+  {
+   "id": "why-thunder-follows-lightning",
+   "topic": "science",
+   "title": "Why thunder follows lightning",
+   "text": "Lightning heats the air around it to roughly 30,000 degrees Celsius, several times hotter than the surface of the Sun. The air expands so fast that it makes a shock wave: thunder. Count the seconds after the flash and divide by three for the distance in kilometres."
+  },
+  {
+   "id": "binary-search",
+   "topic": "computing",
+   "title": "Binary search",
+   "text": "To find a name in a sorted list, check the middle and throw away the half that can't contain it. Then repeat. A million entries need only about 20 checks, because each one halves what is left."
+  },
+  {
+   "id": "mansa-musa-in-cairo",
+   "topic": "history",
+   "title": "Mansa Musa in Cairo",
+   "text": "In 1324 Mansa Musa, ruler of the Mali Empire, crossed the Sahara on his way to Mecca. He gave away so much gold in Cairo that, writers of the time said, its value there fell for years afterwards."
+  },
+  {
+   "id": "steel-inside-concrete",
+   "topic": "engineering",
+   "title": "Steel inside concrete",
+   "text": "Concrete is strong when squeezed but weak when pulled. Steel is strong when pulled. Put steel bars where a beam stretches and the two share the work. It lasts because both expand by almost the same amount when heated."
+  },
+  {
+   "id": "the-birthday-problem",
+   "topic": "maths",
+   "title": "The birthday problem",
+   "text": "In a room of just 23 people, the chance that two share a birthday is slightly over 50%. It feels wrong because we think of our own birthday, but 23 people make 253 different pairs."
+  },
+  {
+   "id": "sunk-cost",
+   "topic": "money",
+   "title": "Sunk cost",
+   "text": "Money or time you can't get back should not decide what you do next. If a film is bad, the ticket is gone whether you stay or leave. Ask only this: from here, which choice is better?"
+  },
+  {
+   "id": "how-big-africa-is",
+   "topic": "world",
+   "title": "How big Africa is",
+   "text": "Africa covers about 30 million square kilometres. The United States, China, and India would fit inside it together with room to spare. Many flat maps hide this, because they stretch lands far from the equator."
+  },
+  {
+   "id": "test-yourself",
+   "topic": "mind",
+   "title": "Test yourself",
+   "text": "Rereading feels like learning, but recalling works better. Close the book and try to write down what it said. The effort of pulling an idea out of memory is what makes it easier to find next time."
+  },
+  {
+   "id": "ice-floats",
+   "topic": "science",
+   "title": "Ice floats",
+   "text": "Most liquids shrink when they freeze, but water expands by about 9%. That makes ice lighter than the water around it, so lakes freeze from the top down. The ice then shields the life below from the cold."
+  },
+  {
+   "id": "the-reynolds-number",
+   "topic": "engineering",
+   "title": "The Reynolds number",
+   "text": "Fluid in a pipe can slide along in smooth layers or tumble in eddies. The Reynolds number compares inertia with viscosity to tell you which. In a round pipe, flow is usually smooth below about 2,300."
+  },
+  {
+   "id": "why-0-1-0-2-looks-wrong",
+   "topic": "computing",
+   "title": "Why 0.1 + 0.2 looks wrong",
+   "text": "In many languages, 0.1 + 0.2 gives 0.30000000000000004. Computers store these numbers in binary, where 0.1 never ends, much as 1/3 never ends in decimal. So compare decimals with a small tolerance, not with ==."
+  },
+  {
+   "id": "the-rosetta-stone",
+   "topic": "history",
+   "title": "The Rosetta Stone",
+   "text": "The Rosetta Stone, found in Egypt in 1799, carries one decree in three scripts, including Greek. Scholars could read the Greek, so they used it as a key. In 1822 Champollion announced how hieroglyphs worked."
+  },
+  {
+   "id": "the-rule-of-72",
+   "topic": "maths",
+   "title": "The rule of 72",
+   "text": "To estimate how long money takes to double, divide 72 by the yearly growth rate. At 8% it takes about 9 years; at 6%, about 12. The same rule tells you how fast inflation halves what your cash can buy."
+  },
+  {
+   "id": "opportunity-cost",
+   "topic": "money",
+   "title": "Opportunity cost",
+   "text": "The real price of anything is what you give up to have it. An evening spent on one project is an evening not spent on another. When a choice looks free, look for the next best thing it pushes out."
+  },
+  {
+   "id": "where-zero-meets-zero",
+   "topic": "world",
+   "title": "Where zero meets zero",
+   "text": "The equator and the prime meridian cross in the Gulf of Guinea, in the Atlantic south of Ghana. Faulty map data often lands there by mistake, so people jokingly call the spot \"Null Island\". There is no island."
+  },
+  {
+   "id": "the-cost-of-switching",
+   "topic": "mind",
+   "title": "The cost of switching",
+   "text": "When you jump between tasks, part of your attention stays with the last one. Each switch is small, but the losses add up to slower work and more mistakes. Turn off alerts and finish one block at a time."
+  },
+  {
+   "id": "old-sunlight",
+   "topic": "science",
+   "title": "Old sunlight",
+   "text": "Light from the Sun takes about 8 minutes and 20 seconds to reach us. When you see it set, you are looking into the past. Light from the nearest star beyond the Sun has been travelling for over four years."
+  },
+  {
+   "id": "hash-functions",
+   "topic": "computing",
+   "title": "Hash functions",
+   "text": "A hash function turns any data, short or huge, into a short fixed-length code. Change one letter and the code changes completely. That's how you can check a large download: compare its hash with the published one."
+  },
+  {
+   "id": "feedback-control",
+   "topic": "engineering",
+   "title": "Feedback control",
+   "text": "A PID controller watches the gap between where you are and where you want to be. P reacts to the gap now, I to how long it has lasted, and D to how fast it's changing. Ovens, drones, and chemical plants all use it."
+  },
+  {
+   "id": "the-end-of-smallpox",
+   "topic": "history",
+   "title": "The end of smallpox",
+   "text": "Smallpox killed hundreds of millions of people in the 20th century alone. After a worldwide vaccination effort, the last natural case was found in Somalia in 1977. In 1980 the disease was declared gone."
+  },
+  {
+   "id": "a-positive-test",
+   "topic": "maths",
+   "title": "A positive test",
+   "text": "A test is 99% accurate for an illness that 1 person in 1,000 has. You test positive. Your chance of being ill is only about 9%, because the many healthy people produce more false alarms than the few sick people produce true ones."
+  },
+  {
+   "id": "the-planning-fallacy",
+   "topic": "money",
+   "title": "The planning fallacy",
+   "text": "People tend to guess that a job will take less time than it does, even when similar jobs ran late. A better method: ignore your plan for a moment and ask how long the last few jobs like it really took."
+  },
+  {
+   "id": "lake-volta",
+   "topic": "world",
+   "title": "Lake Volta",
+   "text": "Ghana's Akosombo Dam, finished in 1965, held back the Volta River and formed Lake Volta. By surface area it is the largest artificial lake on Earth. The dam still makes electricity for the country today."
+  },
+  {
+   "id": "the-20-20-20-rule",
+   "topic": "mind",
+   "title": "The 20-20-20 rule",
+   "text": "Staring at a screen makes you blink less and keeps your eyes locked at one distance. Every 20 minutes, look at something about 20 feet (6 metres) away for 20 seconds. It's an easy habit that eases tired eyes."
+  },
+  {
+   "id": "a-day-longer-than-a-year",
+   "topic": "science",
+   "title": "A day longer than a year",
+   "text": "Venus turns so slowly that one full spin takes about 243 Earth days, while its trip around the Sun takes about 225. It also spins backwards compared with Earth, so there the Sun rises in the west."
+  },
+  {
+   "id": "counterflow",
+   "topic": "engineering",
+   "title": "Counterflow",
+   "text": "In a heat exchanger, send the hot and cold streams in opposite directions. The temperature gap then stays useful along the whole length, and the cold stream can even leave hotter than the hot stream does. Parallel flow can't do that."
+  },
+  {
+   "id": "the-hobby-that-runs-the-world",
+   "topic": "computing",
+   "title": "The hobby that runs the world",
+   "text": "In 1991 a student named Linus Torvalds announced a free operating system, \"just a hobby\" that wouldn't be big. Linux now runs most web servers, all the top supercomputers, and the core of every Android phone."
+  },
+  {
+   "id": "great-zimbabwe",
+   "topic": "history",
+   "title": "Great Zimbabwe",
+   "text": "Between about the 11th and 15th centuries, people in southern Africa built Great Zimbabwe, a city with huge curved walls of fitted granite blocks. They used no mortar at all. It gave its name to the modern country."
+  },
+  {
+   "id": "monty-hall",
+   "topic": "maths",
+   "title": "Monty Hall",
+   "text": "Behind one of three doors is a prize. You pick one; the host, who knows, opens another to show nothing. Should you switch? Yes. Your first pick is right 1 time in 3, so switching wins 2 times in 3."
+  },
+  {
+   "id": "parkinson-s-law",
+   "topic": "money",
+   "title": "Parkinson's law",
+   "text": "\"Work expands so as to fill the time available for its completion,\" wrote C. Northcote Parkinson in 1955. Give a task a week and it takes a week. Try setting a shorter deadline than feels natural."
+  },
+  {
+   "id": "nile-and-amazon",
+   "topic": "world",
+   "title": "Nile and Amazon",
+   "text": "The Nile is usually listed as the longest river, at around 6,650 kilometres. The Amazon is a close rival for length, but in volume there's no contest: it carries far more water to the sea than any other river."
+  },
+  {
+   "id": "sleep-and-memory",
+   "topic": "mind",
+   "title": "Sleep and memory",
+   "text": "While you sleep, your brain replays and strengthens what you learned that day. This helps with facts and with skills such as typing. Practise in the evening, sleep well, and you may be better in the morning without more practice."
+  },
+  {
+   "id": "where-the-oxygen-comes-from",
+   "topic": "science",
+   "title": "Where the oxygen comes from",
+   "text": "Plants take in carbon dioxide and water, and give off oxygen. It's easy to assume the oxygen comes from the carbon dioxide. It doesn't: it is split from the water, and the carbon goes into sugar."
+  },
+  {
+   "id": "the-carnot-limit",
+   "topic": "engineering",
+   "title": "The Carnot limit",
+   "text": "No heat engine can turn all its heat into work. The best possible efficiency is 1 - Tc/Th, with both temperatures in kelvin. Between 600 K and 300 K, even a perfect engine gets only 50%."
+  },
+  {
+   "id": "the-first-real-bug",
+   "topic": "computing",
+   "title": "The first real bug",
+   "text": "In 1947 engineers at Harvard found a moth stuck in a relay of the Mark II computer. They taped it into the logbook as the \"first actual case of bug being found\". The joke worked because \"bug\" was already an old word for a fault."
+  },
+  {
+   "id": "cleopatra-s-place-in-time",
+   "topic": "history",
+   "title": "Cleopatra's place in time",
+   "text": "Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid. The pyramid was about 2,500 years old when she was born. She lived about 2,000 years before Apollo 11."
+  },
+  {
+   "id": "mean-or-median-",
+   "topic": "maths",
+   "title": "Mean or median?",
+   "text": "Nine people earn 1,000 a month and one earns 91,000. The mean income is 10,000, which describes nobody. The median is 1,000. When a few values are extreme, the median tells you more about the typical case."
+  },
+  {
+   "id": "real-returns",
+   "topic": "money",
+   "title": "Real returns",
+   "text": "If your savings grow by 5% while prices rise by 8%, you have more money but can buy less. What matters is the real return: roughly the interest rate minus inflation. Here it's about minus 3%."
+  },
+  {
+   "id": "the-tallest-mountain-",
+   "topic": "world",
+   "title": "The tallest mountain?",
+   "text": "Everest is the highest point above sea level, at about 8,849 metres. But Mauna Kea in Hawaii, measured from its base on the ocean floor, stands more than 10,000 metres tall. Most of it is under water."
+  },
+  {
+   "id": "the-heart-s-day",
+   "topic": "mind",
+   "title": "The heart's day",
+   "text": "At about 70 beats a minute, your heart beats around 100,000 times a day. That's more than 36 million times a year. Regular exercise makes each beat stronger, so a fit heart needs fewer of them at rest."
+  },
+  {
+   "id": "cooking-on-a-mountain",
+   "topic": "science",
+   "title": "Cooking on a mountain",
+   "text": "Water boils when its vapour pressure matches the air around it. Up high the air is thinner, so it boils cooler: close to 70 degrees Celsius on top of Everest. Food cooks slowly there. A pressure cooker does the opposite."
+  },
+  {
+   "id": "bread-from-air",
+   "topic": "engineering",
+   "title": "Bread from air",
+   "text": "The Haber-Bosch process makes ammonia from hydrogen and the nitrogen in air, using high pressure, heat, and an iron catalyst. Most of it becomes fertiliser. It helps grow the food of roughly half the people alive."
+  },
+  {
+   "id": "utf-8",
+   "topic": "computing",
+   "title": "UTF-8",
+   "text": "UTF-8 stores each character in one to four bytes. Plain English letters take one, exactly as in the older ASCII, so old files still work. Accents, other alphabets, and emoji take more. It's now the standard for the web."
+  },
+  {
+   "id": "why-qwerty-",
+   "topic": "history",
+   "title": "Why QWERTY?",
+   "text": "The QWERTY layout comes from typewriters of the 1870s, designed by Christopher Sholes and his partners. The machines are gone, but the layout stayed, because everyone had already learned it. Habits can outlive their reasons."
+  },
+  {
+   "id": "primes-never-end",
+   "topic": "maths",
+   "title": "Primes never end",
+   "text": "Suppose you had a list of every prime. Multiply them all and add 1. No prime on the list divides the result, so some prime must be missing. The list can never be complete. Euclid wrote this down about 2,300 years ago."
+  },
+  {
+   "id": "comparative-advantage",
+   "topic": "money",
+   "title": "Comparative advantage",
+   "text": "Even if you're better than a friend at every task, you both gain by sharing the work. Each does what costs them least to do, and you trade. David Ricardo used this idea in 1817 to explain why countries trade."
+  },
+  {
+   "id": "eleven-time-zones",
+   "topic": "world",
+   "title": "Eleven time zones",
+   "text": "Russia is so wide that it spans 11 time zones. China is about as wide as the mainland United States, yet it uses a single official time. In its far west, the winter sun can rise at around 10 in the morning."
+  },
+  {
+   "id": "the-smallest-bone",
+   "topic": "mind",
+   "title": "The smallest bone",
+   "text": "The stapes, deep in your ear, is the smallest bone in your body, only about 3 millimetres long. It passes vibrations from the eardrum to the inner ear, where they become nerve signals. Every sound you know went through it."
+  },
+  {
+   "id": "sound-under-water",
+   "topic": "science",
+   "title": "Sound under water",
+   "text": "Sound travels at about 343 metres a second in air, but at about 1,500 in water. Water is much harder to compress, so vibrations pass along faster. That's why whales can call to each other over great distances."
+  },
+  {
+   "id": "the-factor-of-safety",
+   "topic": "engineering",
+   "title": "The factor of safety",
+   "text": "A rope rated for 1,000 kg might be able to hold 5,000. The gap is the factor of safety, here 5. It covers wear, bad luck, and what the designer didn't know. The worse a failure would be, the larger it should be."
+  },
+  {
+   "id": "what-a-commit-stores",
+   "topic": "computing",
+   "title": "What a commit stores",
+   "text": "Many people think Git saves the changes you made. In fact, each commit points to a snapshot of the whole project, and files that didn't change are simply reused. The differences you see are worked out when you ask."
+  },
+  {
+   "id": "ghana-s-independence",
+   "topic": "history",
+   "title": "Ghana's independence",
+   "text": "On 6 March 1957 the Gold Coast became independent and took the name Ghana, after an old West African empire. Kwame Nkrumah led the new state. Many other African colonies won their freedom in the years that followed."
+  },
+  {
+   "id": "adding-1-to-100",
+   "topic": "maths",
+   "title": "Adding 1 to 100",
+   "text": "Pair the ends: 1 + 100, 2 + 99, 3 + 98. Each pair makes 101, and there are 50 pairs, so the total is 5,050. In general, the sum from 1 to n is n(n + 1)/2. The story says young Gauss saw this in class."
+  },
+  {
+   "id": "the-80-20-pattern",
+   "topic": "money",
+   "title": "The 80/20 pattern",
+   "text": "Often a small share of causes makes most of the results: a few customers bring most sales, a few bugs cause most crashes. The split isn't always 80/20, but it's worth asking which few things matter most."
+  },
+  {
+   "id": "swahili",
+   "topic": "world",
+   "title": "Swahili",
+   "text": "Swahili is spoken across East Africa and is an official language in several countries, including Kenya and Tanzania. Its name comes from an Arabic word for \"coasts\". Safari, which means journey, came to English from it."
+  },
+  {
+   "id": "three-hearts-blue-blood",
+   "topic": "science",
+   "title": "Three hearts, blue blood",
+   "text": "An octopus has three hearts: two push blood through the gills and one sends it around the body. The blood is blue, because it carries oxygen with copper instead of iron. When an octopus swims, its hearts pause for a few moments."
+  },
+  {
+   "id": "cavitation",
+   "topic": "engineering",
+   "title": "Cavitation",
+   "text": "If the pressure inside a pump falls below the liquid's vapour pressure, bubbles of vapour form. Where the pressure rises again they collapse, and the tiny jets they make can eat into metal. It often sounds like gravel in the pump."
+  },
+  {
+   "id": "the-day-the-clock-runs-out",
+   "topic": "computing",
+   "title": "The day the clock runs out",
+   "text": "Many older programs count time as seconds since 1 January 1970 in a signed 32-bit number. It fills up on 19 January 2038, just after 03:14 UTC, and the date jumps back to 1901. The cure is to count with 64 bits."
+  },
+  {
+   "id": "printing-before-gutenberg",
+   "topic": "history",
+   "title": "Printing before Gutenberg",
+   "text": "The oldest known book printed with movable metal type is not the Gutenberg Bible. It's the Jikji, a Korean Buddhist text printed at a temple in Cheongju in 1377, 78 years earlier. It is now kept in Paris."
+  },
+  {
+   "id": "why-so-many-ones",
+   "topic": "maths",
+   "title": "Why so many ones",
+   "text": "Take a long list of real figures, such as river lengths or populations. About 30% of them start with a 1, and very few with a 9. This is Benford's law. Made-up numbers often miss the pattern, so it helps to expose fraud."
+  },
+  {
+   "id": "the-desert-that-feeds-a-forest",
+   "topic": "world",
+   "title": "The desert that feeds a forest",
+   "text": "Each year wind carries millions of tons of Saharan dust over the Atlantic to the Amazon. Much of it comes from a dry lake bed in Chad. It brings about 22,000 tons of phosphorus, roughly what the forest loses to rain and floods."
+  },
+  {
+   "id": "the-tongue-map-is-wrong",
+   "topic": "mind",
+   "title": "The tongue map is wrong",
+   "text": "Old school books show sweet at the tip of the tongue and bitter at the back. In fact, every part with taste buds can sense every taste. The map grew out of a 1901 study whose tiny differences were later drawn as if they were large."
+  },
+  {
+   "id": "goodhart-s-law",
+   "topic": "money",
+   "title": "Goodhart's law",
+   "text": "\"When a measure becomes a target, it ceases to be a good measure.\" Pay people for each car they sell and they'll sell more cars, even at a loss. The idea is named after Charles Goodhart, who wrote about it in 1975."
+  },
+  {
+   "id": "why-the-sky-is-blue",
+   "topic": "science",
+   "title": "Why the sky is blue",
+   "text": "Air scatters short wavelengths far more than long ones, so blue light reaches you from every part of the sky. Violet scatters even more, but sunlight has less of it and our eyes are less sensitive to it. At sunset the blue is lost on the way, leaving red."
+  },
+  {
+   "id": "the-tower-that-leans-from-the-sun",
+   "topic": "engineering",
+   "title": "The tower that leans from the Sun",
+   "text": "Iron expands when it warms. On a sunny day one side of the Eiffel Tower heats up more than the others, so the whole tower leans slightly away from the Sun. Over a clear day its top traces a rough circle about 15 cm across."
+  },
+  {
+   "id": "a-program-with-no-computer",
+   "topic": "computing",
+   "title": "A program with no computer",
+   "text": "In 1843 Ada Lovelace published step-by-step instructions for working out Bernoulli numbers on Charles Babbage's Analytical Engine. It is often called the first computer program. The machine was never built, so she never saw it run."
+  },
+  {
+   "id": "a-war-shorter-than-a-lesson",
+   "topic": "history",
+   "title": "A war shorter than a lesson",
+   "text": "On 27 August 1896 Britain and Zanzibar went to war after Khalid bin Barghash made himself sultan without British approval. It was over in around 38 minutes, and is usually called the shortest war in history."
+  },
+  {
+   "id": "four-colours-are-enough",
+   "topic": "maths",
+   "title": "Four colours are enough",
+   "text": "Any flat map can be coloured with four colours so that no two neighbours match. Francis Guthrie raised the question around 1852. The proof came in 1976, when Appel and Haken used 1,200 hours of computer time to check the cases."
+  },
+  {
+   "id": "840-languages",
+   "topic": "world",
+   "title": "840 languages",
+   "text": "Papua New Guinea has about 840 living languages, more than any other country. Indonesia comes second with about 710. The whole world has a little over 7,000, so these two countries hold about a fifth of them."
+  },
+  {
+   "id": "coffee-at-five",
+   "topic": "mind",
+   "title": "Coffee at five",
+   "text": "In one small study, people took 400 mg of caffeine, about four cups of coffee, six hours before bed. They slept over an hour less, yet their own sleep diaries didn't show the loss clearly. You can lose sleep and not notice."
+  },
+  {
+   "id": "what-a-1-fee-costs",
+   "topic": "money",
+   "title": "What a 1% fee costs",
+   "text": "Put 100 away for 30 years at 7% and it grows to about 761. Pay a 1% yearly fee, so it grows at 6%, and you end with about 574. That small fee took a quarter of the final amount, because the lost money never got to grow."
+  }
+ ]
+}

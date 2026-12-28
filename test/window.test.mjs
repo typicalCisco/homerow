@@ -18,7 +18,15 @@ try {
   const ws = new WebSocket(page.webSocketDebuggerUrl), waiting = new Map();
   await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
   let id = 0;
-  ws.onmessage = (e) => { const m = JSON.parse(e.data); waiting.get(m.id)?.(m); waiting.delete(m.id); };
+  let online = null; // what the doses address answers: null for no internet, or [status, body]
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data), { requestId } = m.params ?? {};
+    if (m.method === "Fetch.requestPaused") return online
+      ? send("Fetch.fulfillRequest", { requestId, responseCode: online[0], responseHeaders: [{ name: "Access-Control-Allow-Origin", value: "*" }], body: Buffer.from(online[1]).toString("base64") })
+      : send("Fetch.failRequest", { requestId, errorReason: "InternetDisconnected" });
+    waiting.get(m.id)?.(m);
+    waiting.delete(m.id);
+  };
   const send = (method, params = {}) => new Promise((ok) => { waiting.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
   const run = async (expression) => {
     const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -83,6 +91,46 @@ try {
   await press("Repeat same text");
   assert.deepEqual(await run(`[Test.t.limitMs, ${typed} === ${JSON.stringify(timed)}, Test.pace === Store.results.rows[0].wpm]`), [3000, true, true]);
   await type(timed.slice(0, 14), 110);
+
+  // Doses: results from older versions are matched to theirs, and a dose can be reread and typed again.
+  await run(`(async () => {
+    const [a, b, c] = ["ice-floats", "opportunity-cost", "parkinson-s-law"].map((id) => DOSES.find((d) => d.id === id));
+    Store.save("dose", { days: [], seen: [a.id, b.id, c.id] });
+    await Store.results.put([a, b, c].map((d, i) => ({ id: "old" + i, at: 1000 + i, wpm: 50 + i, raw: 50, acc: 97, consistency: 70, chars: [d.text.length - 3, 2, 1, 1], duration: 40, mode: "daily", mode2: d.topic, language: "english", difficulty: "normal", source: "homerow" })));
+    await Dose.start();
+  })()`);
+  assert.deepEqual(await run("['old0', 'old1', 'old2'].map((id) => Store.results.rows.find((r) => r.id === id).dose)"), ["ice-floats", "opportunity-cost", "parkinson-s-law"]);
+  await run("go('doses')");
+  assert.equal(await run("document.querySelectorAll('.dose').length"), 3);
+  await run("document.querySelector('.dose .btn').click()");
+  assert.equal(await run(typed), await run("DOSES.find((d) => d.id === 'parkinson-s-law').text"), "typing a dose again used another text");
+  assert.equal(await run("Test.pace"), 0); // old results did not record their text
+  await run("{ const at = performance.now(); [...Test.t.words.map((w) => w.t + w.end).join('')].forEach((ch, i) => Test.key(ch, at + i * 100)); }");
+  await sleep(400);
+  assert.deepEqual(await run("[Store.results.rows[0].dose, Store.results.rows[0].mode, Dose.doneToday()]"), ["parkinson-s-law", "practice", false]);
+  await press("Your doses");
+  assert(await run("document.querySelector('.dose summary').textContent.includes('typed 2 times')"));
+
+  // New doses: nothing changes when offline or when the file is missing or wrong, and good ones are kept.
+  await send("Fetch.enable", { patterns: [{ urlPattern: "https://raw.githubusercontent.com/*" }] });
+  const get = async (answer) => { online = answer; await run("Library.update()"); return run("document.querySelector('.getdoses p').textContent"); };
+  const had = await run("DOSES.length"), ice = { id: "ice-floats", topic: "science", title: "Ice floats", text: "Corrected." };
+  assert.match(await get(null), /^Could not reach/);
+  assert.match(await get([404, "404: Not Found"]), /^No doses have been published/);
+  assert.match(await get([200, "<html>sign in</html>"]), /not a list of doses/);
+  assert.match(await get([200, JSON.stringify({ homerow: "doses", doses: [{ ...ice, id: "bad", text: "No \u2014 good." }, { id: "worse" }, null] })]), /not a list of doses/);
+  assert.deepEqual(await run("[DOSES.length, Store.load('doses', null)]"), [had, null]);
+  const fresh = { id: "a-new-one", topic: "space", title: "<b>A new one</b>", text: "This came from the internet." };
+  assert.equal(await get([200, JSON.stringify({ homerow: "doses", doses: [ice, fresh] })]), "1 dose added, saved on this computer for offline use. 1 dose corrected.");
+  assert.equal(await get([200, JSON.stringify({ homerow: "doses", doses: [ice, fresh] })]), "You already have every dose.");
+  assert.equal(await run("fetch('https://example.com').then(() => 'open', () => 'blocked')"), "blocked", "the app can reach other addresses");
+  await send("Page.enable");
+  await send("Page.reload");
+  await sleep(2500);
+  assert.deepEqual(await run("[DOSES.length, DOSES.find((d) => d.id === 'ice-floats').text, DOSES.at(-1).title, TOPICS.space]"), [had + 1, "Corrected.", "<b>A new one</b>", "space"], "new doses were lost on reopening");
+  await run("setMode('daily'); setSetting('doseTopic', 'space')");
+  assert.equal(await run(typed), fresh.text);
+  await run("setSetting('doseTopic', 'all'); go('test')");
 
   const png = await send("Page.captureScreenshot");
   writeFileSync(shot, Buffer.from(png.result.data, "base64"));

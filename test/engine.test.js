@@ -227,6 +227,7 @@ test("sentences and doses", () => {
   for (const s of Object.values(SENTENCES).flat()) assert(ok.test(s) && !/ {2}/.test(s), s);
   for (const d of DOSES) assert(ok.test(d.text) && TOPICS[d.topic] && d.text.length < 280, d.id);
   assert.equal(new Set(DOSES.map((d) => d.id)).size, DOSES.length);
+  assert.equal(require("node:fs").readFileSync(__dirname + "/../doses.json", "utf8"), require("../tools/doses.js"), "doses.json is out of date: run node tools/doses.js");
   const pool = SENTENCES.project, some = G.sentenceText(pool, 10);
   assert.equal(pool.filter((s) => some.includes(s)).length, 10);
 });
