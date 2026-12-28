@@ -9,6 +9,7 @@ An offline typing app in the style of [Monkeytype](https://monkeytype.com), with
 - Timed tests, word counts, quotes, code, full sentences, the alphabet, or your own text
 - 14 punctuation and symbol lessons, each ending in a timed test
 - Letter group lessons for speed (th, ing, tion, con), and one made from your own slowest groups
+- A first-try wpm next to the usual one, which counts only the words you typed without a mistake
 - Your fastest and slowest words, three-word runs and letter groups
 - A second caret to race: your usual speed, or your best on that exact text when you repeat it
 - Drills and a lesson built from the keys you miss most

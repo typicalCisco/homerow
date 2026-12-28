@@ -138,8 +138,8 @@
       }
     }
 
-    /** Correct, incorrect, extra and missed characters. */
-    chars() {
+    /** Correct, incorrect, extra and missed characters. Words in skip add nothing to net. */
+    chars(skip = new Set()) {
       const c = { correct: 0, incorrect: 0, extra: 0, missed: 0, net: 0, seps: 0 };
       for (let w = 0; w <= this.i; w++) {
         const { t, end } = this.words[w], got = this.typed[w], active = w === this.i;
@@ -151,7 +151,7 @@
         }
         if (!active) c.seps++;
         // Only fully correct words count to wpm; the unfinished one counts if right so far.
-        if (active ? t.startsWith(got) : got === t) c.net += got.length + (active || !end ? 0 : 1);
+        if (!skip.has(w) && (active ? t.startsWith(got) : got === t)) c.net += got.length + (active || !end ? 0 : 1);
       }
       return c;
     }
@@ -159,6 +159,12 @@
     speed(ms) {
       const min = Math.max(ms, 1) / 60000, c = this.chars();
       return { wpm: c.net / 5 / min, raw: (c.correct + c.incorrect + c.extra + c.seps) / 5 / min, chars: c };
+    }
+
+    /** wpm from only the words typed without a single mistake, so a fixed word does not count. */
+    firstTry(ms) {
+      const slips = new Set(this.log.filter((k) => !k.ok).map((k) => k.w));
+      return this.chars(slips).net / 5 / (Math.max(ms, 1) / 60000);
     }
 
     accuracy() {
@@ -179,6 +185,7 @@
       const perSec = this.perSecond();
       return {
         wpm, raw, acc: this.accuracy(),
+        firstTry: this.zen ? null : this.firstTry(this.endMs), // zen has no text to get wrong
         consistency: consistency(perSec.map((s) => s.raw)),
         chars: [chars.correct + chars.seps, chars.incorrect, chars.extra, chars.missed],
         duration: this.endMs / 1000,

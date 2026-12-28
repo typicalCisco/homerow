@@ -1,10 +1,14 @@
 // The stats graph: every test as a dot, with zoom, a choice of measure and details for one test.
 const MEASURES = {
   wpm: { name: "wpm", unit: "", get: (r) => r.wpm },
+  firstTry: { name: "first-try wpm", unit: "", get: (r) => r.firstTry },
   raw: { name: "raw wpm", unit: "", get: (r) => r.raw },
   acc: { name: "accuracy", unit: "%", get: (r) => r.acc },
   consistency: { name: "consistency", unit: "%", get: (r) => r.consistency },
 };
+const FIRST_TRY = "Counts only the words you typed without a single mistake. A word you fixed counts in wpm, but not here.";
+/** Results from before first-try wpm, imported ones and zen do not have it. */
+const hasFirstTry = (r) => Number.isFinite(r.firstTry);
 const DAY = 864e5;
 const RANGES = {
   "last 50": (rows) => rows.length - 50,
@@ -20,9 +24,12 @@ function axis(lo, hi) {
   return { from, to, step };
 }
 
-/** rows: oldest first. state is kept by the caller, so the view survives a redraw. */
-function historyGraph(rows, state) {
-  const W = 900, H = 280, L = 40, R = 14, T = 22, B = 26, SH = 44, n = rows.length, least = Math.min(n, 5);
+/** all: the tests, oldest first. state is kept by the caller, so the view survives a redraw. */
+function historyGraph(all, state) {
+  const rowsFor = (k) => (k === "firstTry" ? all.filter(hasFirstTry) : all);
+  if (!rowsFor(state.measure).length) state.measure = "wpm";
+  let rows = rowsFor(state.measure), n = rows.length, least = Math.min(n, 5);
+  const W = 900, H = 280, L = 40, R = 14, T = 22, B = 26, SH = 44;
   const root = svg("svg", { class: "chart graph", viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "group" });
   const strip = svg("svg", { class: "chart strip", viewBox: `0 0 ${W} ${SH}`, "aria-hidden": "true" });
   const seen = el("p.note.seen"), card = el("div.pick", { role: "status" }), measures = el("div.seg"), ranges = el("div.seg"), legend = el("div.legend");
@@ -51,6 +58,21 @@ function historyGraph(rows, state) {
   function pick(i) {
     state.pick = i < 0 ? null : rows[i].id;
     if (i >= 0 && (i < a || i > b)) { const d = i < a ? i - a : i - b; setView(a + d, b + d); } else draw();
+  }
+
+  /** Change the measure. If that changes which tests there are, stay on the same dates. */
+  function measure(k) {
+    const [from, to] = [rows[a].at, rows[b].at], next = rowsFor(k);
+    state.measure = k;
+    if (next.length === n) return draw();
+    rows = next;
+    n = rows.length;
+    least = Math.min(n, 5);
+    hover = -1;
+    if (state.range) return RANGES[state.range](rows) < 0 && state.range !== "last 50" ? setView(0, n - 1, "all") : useRange(state.range);
+    const start = rows.findIndex((r) => r.at >= from), end = rows.findLastIndex((r) => r.at <= to);
+    if (start < 0 || end < start) setView(0, n - 1, "all");
+    else setView(start, end);
   }
 
   function draw() {
@@ -104,7 +126,7 @@ function historyGraph(rows, state) {
   }
 
   function drawText(part, at) {
-    fill(measures, Object.keys(MEASURES).map((k) => el("button", { "aria-pressed": String(k === state.measure), onclick: () => { state.measure = k; draw(); } }, MEASURES[k].name)));
+    fill(measures, Object.keys(MEASURES).map((k) => el("button", { "aria-pressed": String(k === state.measure), disabled: !rowsFor(k).length, title: k === "firstTry" ? FIRST_TRY : "", onclick: () => measure(k) }, MEASURES[k].name)));
     fill(ranges, Object.keys(RANGES).map((k) => el("button", { "aria-pressed": String(k === state.range), disabled: k !== "all" && k !== "last 50" && RANGES[k](rows) < 0, onclick: () => useRange(k) }, k)));
     fill(legend, [["dots", "each test"], ["average", "average of 10 tests"]].map(([k, name]) =>
       el(`button.key-${k}`, { "aria-pressed": String(!state.hide[k]), title: state.hide[k] ? "Show" : "Hide", onclick: () => { state.hide[k] = !state.hide[k]; draw(); } }, el("i"), name)));
@@ -119,7 +141,7 @@ function historyGraph(rows, state) {
     fill(card,
       el("div.pickhead", {}, el("b", {}, `${day(r, { year: "numeric" })}, ${time(r)}`), el("span", {}, `${kind(r)}, ${pretty(r.language)}${r.punctuation ? ", punctuation" : ""}${r.numbers ? ", numbers" : ""}`),
         step("Previous", at - 1), step("Next", at + 1), el("button", { onclick: () => pick(-1) }, "Close")),
-      el("dl.facts", {}, fact("wpm", fixed(r.wpm, 1)), fact("raw wpm", fixed(r.raw, 1)), fact("accuracy", fixed(r.acc, 1) + "%"), fact("consistency", fixed(r.consistency, 1) + "%"),
+      el("dl.facts", {}, fact("wpm", fixed(r.wpm, 1)), hasFirstTry(r) ? fact("first-try wpm", fixed(r.firstTry, 1)) : null, fact("raw wpm", fixed(r.raw, 1)), fact("accuracy", fixed(r.acc, 1) + "%"), fact("consistency", fixed(r.consistency, 1) + "%"),
         gap === null ? null : fact(`${m().name}, against the ${prior.length === 1 ? "test" : `${prior.length} tests`} before`, `${gap >= 0 ? "+" : "-"}${show(Math.abs(gap))}`)));
   }
 

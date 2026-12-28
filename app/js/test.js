@@ -273,6 +273,7 @@ const Test = {
       }
       else {
         const row = { id: crypto.randomUUID?.() ?? `hr-${Date.now()}`, at: Date.now(), wpm: +r.wpm.toFixed(2), raw: +r.raw.toFixed(2),
+          ...(t.zen ? {} : { firstTry: +r.firstTry.toFixed(2) }),
           acc: +r.acc.toFixed(2), consistency: +r.consistency.toFixed(2), chars: r.chars, duration: +r.duration.toFixed(2),
           restarts: this.restarts, wasted: +this.wasted.toFixed(2), difficulty: settings.difficulty, source: "homerow", session: Store.sessions.current().name, ...plan.info, ...(t.zen ? {} : { text: plan.key }), ...(plan.dose ? { dose: plan.dose.id } : {}) };
         this.restarts = 0;
@@ -316,7 +317,8 @@ const Test = {
           tip: (i) => `second ${fixed(s[i].t, s[i].t % 1 ? 1 : 0)}\nwpm ${fixed(s[i].wpm)}\nin that second ${fixed(s[i].raw)}\nmistakes ${s[i].errors}`,
         }) : el("div")),
       el("dl.facts", {},
-        fact("test", `${plan.info.mode} ${plan.info.mode2}`, true), fact("raw", fixed(r.raw)),
+        fact("test", `${plan.info.mode} ${plan.info.mode2}`, true),
+        t.zen ? null : el("div", { title: FIRST_TRY }, el("dt", {}, "first-try wpm"), el("dd", {}, fixed(r.firstTry))), fact("raw", fixed(r.raw)),
         fact("characters", r.chars.join("/")), fact("consistency", fixed(r.consistency) + "%"), fact("time", fixed(r.duration, plan.info.mode === "alphabet" ? 2 : 1) + "s"),
         bestTime !== null ? fact("previous best", fixed(bestTime, 2) + "s") : best !== null && plan.info.mode !== "practice" ? fact("previous best", fixed(best, 1)) : null,
         textBest ? fact("best on this text before", fixed(textBest, 1)) : null,

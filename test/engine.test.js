@@ -26,6 +26,26 @@ test("a wrong word gives no wpm but counts as raw", () => {
   assert.deepEqual(t.missedWords(), ["ab"]);
 });
 
+test("first-try wpm leaves out words that were fixed", () => {
+  const t = make("ab cd ef");
+  feed(t, "ax"); t.backspace(); feed(t, "b cd ", 100, 200); feed(t, "ef", 100, 900);
+  assert(t.done);
+  const r = t.result(), min = t.endMs / 60000;
+  assert.equal(r.wpm, 8 / 5 / min); // the fixed word counts here
+  assert.equal(r.firstTry, 5 / 5 / min); // "cd " and "ef"
+  const back = make("ab cd ef"); // fixed after leaving the word
+  feed(back, "ax "); back.backspace(); back.backspace(); feed(back, "b cd ef", 100, 300);
+  assert.equal(back.firstTry(60000), 1);
+  const early = make("ab cd"); feed(early, "a "); // a space too soon is a mistake
+  assert.equal(early.firstTry(60000), 0);
+  const clean = make("ab cd"); feed(clean, "ab cd");
+  assert.equal(clean.result().firstTry, clean.result().wpm);
+  const held = make("ab cd", { opts: { stopOnError: "letter" } }); feed(held, "axb cd");
+  assert.deepEqual([held.firstTry(60000), held.speed(60000).wpm], [2 / 5, 1]);
+  const zen = new TypingTest({ words: [], zen: true }); feed(zen, "hi you");
+  assert.equal(zen.result().firstTry, null);
+});
+
 test("skipping and extra letters", () => {
   const t = make("abc de fg");
   feed(t, "a dexx ");

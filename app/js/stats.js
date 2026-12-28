@@ -25,15 +25,16 @@ const Stats = {
   totals(rows) {
     const mean = (xs, f) => xs.reduce((a, r) => a + f(r), 0) / xs.length;
     // Alphabet runs are far faster than text, so they stay out of the overall speeds.
-    const text = rows.filter((r) => r.mode !== "alphabet"), speed = this.filter === "all" && text.length ? text : rows, last = speed.slice(0, 10);
+    const text = rows.filter((r) => r.mode !== "alphabet"), scored = this.filter === "all" && text.length ? text : rows;
     const sum = (f) => rows.reduce((a, r) => a + (f(r) || 0), 0);
     const started = rows.length + sum((r) => r.restarts);
     const cell = (name, value, small) => el("div", {}, el("dt", {}, name), el("dd", {}, value, small ? el("small", {}, " " + small) : null));
-    const trio = (name, f, unit) => [cell("highest " + name, fixed(Math.max(...speed.map(f))) + unit), cell("average " + name, fixed(mean(speed, f)) + unit), cell(`average ${name} (last 10 tests)`, fixed(mean(last, f)) + unit)];
+    const trio = (name, f, unit, speed = scored) => !speed.length ? [] : [cell("highest " + name, fixed(Math.max(...speed.map(f))) + unit), cell("average " + name, fixed(mean(speed, f)) + unit), cell(`average ${name} (last 10 tests)`, fixed(mean(speed.slice(0, 10), f)) + unit)];
     return el("dl.cells", {},
       cell("tests started", String(started)), cell("tests completed", String(rows.length), `${fixed((100 * rows.length) / started)}%`),
       cell("time typing", clock(sum((r) => r.duration) + sum((r) => r.wasted))),
-      ...trio("wpm", (r) => r.wpm, ""), ...trio("raw wpm", (r) => r.raw, ""), ...trio("accuracy", (r) => r.acc, "%"), ...trio("consistency", (r) => r.consistency, "%"));
+      ...trio("wpm", (r) => r.wpm, ""), ...trio("first-try wpm", (r) => r.firstTry, "", scored.filter(hasFirstTry)),
+      ...trio("raw wpm", (r) => r.raw, ""), ...trio("accuracy", (r) => r.acc, "%"), ...trio("consistency", (r) => r.consistency, "%"));
   },
 
   graph: { of: "", measure: "wpm", range: "all", view: null, pick: null, hide: {} },
@@ -116,8 +117,8 @@ const Stats = {
 
   table(rows) {
     return el("div.block", {}, el("h2", {}, "Results"),
-      this.grid(["wpm", "raw", "accuracy", "consistency", "characters", "test", "language", "date"], rows.slice(0, this.limit).map((r) =>
-        el("tr", {}, [fixed(r.wpm, 2), fixed(r.raw, 2), fixed(r.acc, 2) + "%", fixed(r.consistency, 2) + "%", r.chars.join("/"),
+      this.grid(["wpm", "first try", "raw", "accuracy", "consistency", "characters", "test", "language", "date"], rows.slice(0, this.limit).map((r) =>
+        el("tr", {}, [fixed(r.wpm, 2), hasFirstTry(r) ? fixed(r.firstTry, 2) : "", fixed(r.raw, 2), fixed(r.acc, 2) + "%", fixed(r.consistency, 2) + "%", r.chars.join("/"),
           `${r.mode} ${r.mode2 === r.mode ? "" : r.mode2}`, pretty(r.language), new Date(r.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })].map((x) => el("td", {}, x))))),
       rows.length > this.limit ? el("div.actions", {}, el("button.btn", { onclick: () => { this.limit += 30; this.draw(); } }, "Load more")) : null);
   },

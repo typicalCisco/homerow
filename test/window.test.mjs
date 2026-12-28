@@ -64,6 +64,27 @@ try {
   await run("settings.repeatPace = true; Test.restart({ keep: true })");
   assert.equal(await run("Test.pace"), first, "racing your best should not need the other pace setting");
 
+  // First-try wpm: a fixed word counts in wpm only, and older results go without it.
+  await run("Test.restart()");
+  const words = await run(typed);
+  await type((words[0] === "x" ? "y" : "x"), 90);
+  await run("Test.t.backspace()");
+  await type(words, 90);
+  const [slipped, whole] = await run("(({ firstTry, wpm }) => [firstTry, wpm])(Store.results.rows[0])");
+  assert(slipped > 0 && slipped < whole, `first-try wpm ${slipped} should be under wpm ${whole}`);
+  assert(await run("[...document.querySelectorAll('#result .facts dt')].some((d) => d.textContent === 'first-try wpm')"), "no first-try wpm on the results screen");
+  await run("Store.results.put([{ ...Store.results.rows[0], id: 'before', at: 5, wpm: 40, firstTry: undefined }])");
+  await run("go('stats')");
+  await sleep(300);
+  const graph = (label) => run(`[...document.querySelectorAll('.graphbar button')].find((b) => b.textContent === '${label}').click()`), seen = "parseInt(document.querySelector('.seen').textContent)";
+  const every = await run(seen);
+  await graph("first-try wpm");
+  assert.equal(await run(seen), every - 1, "a test without first-try wpm is in its graph");
+  await graph("wpm");
+  assert.equal(await run(seen), every);
+  assert(await run("document.querySelector('.cells').textContent.includes('average first-try wpm')"));
+  await run("Store.results.clear().then(() => go('test'))");
+
   // Lessons are not in the results, but a repeated lesson text is paced too.
   await run("Lessons.start(LESSONS[0]); { const at = performance.now(); [...Test.t.words.map((w) => w.t + w.end).join('')].forEach((ch, i) => Test.key(ch, at + i * 150)); }");
   await sleep(300);
