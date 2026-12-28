@@ -6,6 +6,7 @@ const OPTIONS = [
   { key: "liveWpm", name: "live speed", values: [true, false], note: "Show wpm while typing." },
   { key: "liveAcc", name: "live accuracy", values: [true, false] },
   { key: "pace", name: "pace caret", values: ["off", "average", "last 10", "best"], note: "A faint second caret moves at your usual speed on the same kind of test." },
+  { key: "repeatPace", name: "race your best on repeats", values: [true, false], note: "When you type the same text again, the pace caret moves at your best speed on that text, whatever the setting above." },
   { key: "suddenDeath", name: "sudden death", values: ["off", "one mistake", "below 98%", "below 96%", "below 94%"], note: "Restarts the same text at once. Accuracy limits start after 25 keys." },
   { key: "difficulty", name: "difficulty", values: ["normal", "expert", "master"], note: "Expert ends the test on a wrong word, master on any wrong key." },
   { key: "stopOnError", name: "stop on error", values: ["off", "letter", "word"], note: "Do not move on until the letter or word is right." },

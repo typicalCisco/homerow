@@ -37,6 +37,42 @@ try {
   await sleep(1000);
   assert(await run("Test.t.done && !document.querySelector('#result').hidden"), "no result after typing");
   assert.equal(await run("Store.results.all().then((r) => r.length)"), 1, "the result was not saved");
+
+  // Repeating a text: the pace caret runs at the best speed on that text, also after a slower try.
+  const type = async (chars, gap) => { for (const ch of chars) { await send("Input.insertText", { text: ch }); await sleep(gap); } await sleep(500); };
+  const press = (label) => run(`[...document.querySelectorAll("#result button")].find((b) => b.textContent.startsWith("${label}")).click()`);
+  const first = await run("Store.results.rows[0].wpm"), typed = "Test.t.words.map((w) => w.t + w.end).join('')";
+  await press("Repeat same text");
+  assert.equal(await run(typed), text, "the repeat used other words");
+  assert.equal(await run("Test.pace"), first, "the pace is not the best on this text");
+  await type(text.slice(0, 5), 150);
+  assert.equal(await run("document.querySelector('#pace').hidden"), false, "no pace caret in the repeat");
+  await type(text.slice(5), 150);
+  assert((await run("Store.results.rows[0].wpm")) < first, "the second try should be slower");
+  await press("Repeat same text");
+  assert.equal(await run("Test.pace"), first, "a slower try changed the pace");
+  await run("Object.assign(settings, { repeatPace: false, pace: 'off' }); Test.restart({ keep: true })");
+  assert.deepEqual(await run(`[${typed}, Test.pace]`), [text, 0], "the pace caret could not be turned off");
+  await run("settings.repeatPace = true; Test.restart({ keep: true })");
+  assert.equal(await run("Test.pace"), first, "racing your best should not need the other pace setting");
+
+  // Lessons are not in the results, but a repeated lesson text is paced too.
+  await run("Lessons.start(LESSONS[0]); { const at = performance.now(); [...Test.t.words.map((w) => w.t + w.end).join('')].forEach((ch, i) => Test.key(ch, at + i * 150)); }");
+  await sleep(300);
+  assert.equal(await run("Test.pace"), 0);
+  await press("Repeat same text");
+  assert((await run("Test.pace")) > 60, "a repeated lesson text has no pace");
+  await run("Test.lesson = null");
+
+  // A timed test keeps its time limit when repeated, and new text has no pace from an old one.
+  await run("settings.time = 3; setMode('time'); Test.focus()");
+  assert.equal(await run("Test.pace"), 0, "new text was paced as a repeat");
+  const timed = await run(typed);
+  await type(timed.slice(0, 45), 90);
+  await press("Repeat same text");
+  assert.deepEqual(await run(`[Test.t.limitMs, ${typed} === ${JSON.stringify(timed)}, Test.pace === Store.results.rows[0].wpm]`), [3000, true, true]);
+  await type(timed.slice(0, 14), 110);
+
   const png = await send("Page.captureScreenshot");
   writeFileSync(shot, Buffer.from(png.result.data, "base64"));
   console.log("Typed:", text, "\nResult saved. Version:", await run("navigator.userAgent"));

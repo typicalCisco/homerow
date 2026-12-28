@@ -1,7 +1,8 @@
 // The typing page: builds a test, feeds keys to the engine, draws words, caret and result.
 const Test = {
   t: null, started: 0, wpmTimer: 0, plan: null,
-  repeat: null,     // words to use again instead of generating new ones
+  repeat: null,     // {words, key, limitMs, more} to use again instead of generating new ones
+  tried: {},        // best wpm on each lesson text since the app opened; lessons are not in the results
   lesson: null,     // {lesson, step} while in a lesson
   restarts: 0, wasted: 0, pace: 0, lockedUntil: 0,
 
@@ -14,9 +15,9 @@ const Test = {
     const drawn = (src, n) => Array.from({ length: n }, src);
     if (this.lesson) {
       base.info = { ...base.info, mode: "lesson", mode2: this.lesson.lesson.title.toLowerCase(), language: "english" };
-      return { ...base, opts: { backspace: "on" }, ...(this.repeat ? { words: this.repeat } : Lessons.text(this.lesson)) };
+      return { ...base, opts: { backspace: "on" }, ...(this.repeat ?? Lessons.text(this.lesson)) };
     }
-    if (this.repeat) return { ...base, words: this.repeat, info: { ...base.info, mode: "practice", mode2: "words" } };
+    if (this.repeat) return { ...base, ...this.repeat, info: { ...base.info, mode: "practice", mode2: "words" } };
     switch (s.mode) {
       case "time": case "words": {
         const src = s.weakKeys ? drillSource(list, this.weak(), s) : wordSource(list, s);
@@ -77,9 +78,18 @@ const Test = {
     return found.length ? found : [..."qzxpb"];
   },
 
-  /** wpm of the second caret, from your results on this same kind of test. */
+  /** Your best wpm on exactly this text, or 0 if you have not finished it before. */
+  textBest() {
+    const { key } = this.plan;
+    return Math.max(this.tried[key] ?? 0, ...Store.results.rows.filter((r) => r.text === key).map((r) => r.wpm));
+  },
+
+  /** wpm of the second caret: your best on this text if you typed it before, or else
+   *  from your results on this same kind of test. */
   paceWpm() {
     const s = settings;
+    this.repeatPace = s.repeatPace && !this.plan.zen ? this.textBest() : 0;
+    if (this.repeatPace) return this.repeatPace;
     if (s.pace === "off" || this.lesson || this.plan.zen) return 0;
     const rows = Store.results.rows, info = { difficulty: s.difficulty, ...this.plan.info };
     let same = rows.filter((r) => sameTest(r, info));
@@ -115,8 +125,9 @@ const Test = {
     if (!keep && !samePlan) this.repeat = null;
     this.started = 0;
     if (!samePlan) this.plan = this.build();
-    this.pace = this.paceWpm();
     if (!this.plan.words.length && !this.plan.zen) this.plan.words = toWords(["nothing", "to", "type"]);
+    if (!this.plan.zen) this.plan.key ??= textKey(this.plan.words, this.plan.limitMs);
+    this.pace = this.paceWpm();
     this.t = new TypingTest({ ...this.plan, words: this.plan.words.map((w) => ({ ...w })) });
     document.body.classList.remove("typing");
     $("#result").hidden = true;
@@ -253,13 +264,17 @@ const Test = {
     this.endedAt = performance.now();
     const real = !t.failed && r.duration >= 1 && r.acc >= 40 && r.wpm > 0;
     let verdict = null, best = null, bestTime = null, isBest = false;
+    const textBest = t.zen ? 0 : this.textBest();
     if (real) {
       if (plan.dose && !this.repeat) Dose.record(plan.dose);
-      if (lesson) verdict = Lessons.judge(lesson, t, r);
+      if (lesson) {
+        verdict = Lessons.judge(lesson, t, r);
+        this.tried[plan.key] = Math.max(textBest, r.wpm);
+      }
       else {
         const row = { id: crypto.randomUUID?.() ?? `hr-${Date.now()}`, at: Date.now(), wpm: +r.wpm.toFixed(2), raw: +r.raw.toFixed(2),
           acc: +r.acc.toFixed(2), consistency: +r.consistency.toFixed(2), chars: r.chars, duration: +r.duration.toFixed(2),
-          restarts: this.restarts, wasted: +this.wasted.toFixed(2), difficulty: settings.difficulty, source: "homerow", session: Store.sessions.current().name, ...plan.info };
+          restarts: this.restarts, wasted: +this.wasted.toFixed(2), difficulty: settings.difficulty, source: "homerow", session: Store.sessions.current().name, ...plan.info, ...(t.zen ? {} : { text: plan.key }) };
         this.restarts = 0;
         this.wasted = 0;
         try {
@@ -272,10 +287,10 @@ const Test = {
         } catch { toast("This result could not be saved. The disk may be full."); }
       }
     }
-    if (this.t === t) this.drawResult(r, { real, best, bestTime, isBest, plan, lesson, verdict });
+    if (this.t === t) this.drawResult(r, { real, best, bestTime, isBest, textBest, plan, lesson, verdict });
   },
 
-  drawResult(r, { real, best, bestTime, isBest, plan, lesson, verdict }) {
+  drawResult(r, { real, best, bestTime, isBest, textBest, plan, lesson, verdict }) {
     const t = this.t, missed = t.zen ? [] : t.missedWords();
     const fact = (name, value, plain) => el("div", {}, el("dt", {}, name), el("dd" + (plain ? ".plain" : ""), {}, value));
     const passed = !!verdict?.passed;
@@ -303,22 +318,24 @@ const Test = {
       el("dl.facts", {},
         fact("test", `${plan.info.mode} ${plan.info.mode2}`, true), fact("raw", fixed(r.raw)),
         fact("characters", r.chars.join("/")), fact("consistency", fixed(r.consistency) + "%"), fact("time", fixed(r.duration, plan.info.mode === "alphabet" ? 2 : 1) + "s"),
-        bestTime !== null ? fact("previous best", fixed(bestTime, 2) + "s") : best !== null ? fact("previous best", fixed(best, 1)) : null,
+        bestTime !== null ? fact("previous best", fixed(bestTime, 2) + "s") : best !== null && plan.info.mode !== "practice" ? fact("previous best", fixed(best, 1)) : null,
+        textBest ? fact("best on this text before", fixed(textBest, 1)) : null,
         top.word ? fact("fastest word", `${top.word.text} (${fixed(top.word.wpm)} wpm)`, true) : null,
         top.run ? fact("fastest three in a row", `${top.run.text} (${fixed(top.run.wpm)} wpm)`, true) : null,
         plan.source ? fact("from", plan.source, true) : null),
-      isBest ? el("p", {}, el("span.badge", {}, "new personal best")) : null,
+      isBest ? el("p", {}, el("span.badge", {}, "new personal best")) : real && textBest && r.wpm > textBest ? el("p", {}, el("span.badge", {}, "new best on this text")) : null,
       verdict ? Lessons.report(verdict) : null,
       plan.dose ? el("div.verdict", {}, el("h2", {}, plan.dose.title), el("p.note", {}, plan.dose.text), el("p", {}, Dose.message())) : null,
       why ? el("p.note", {}, why) : null,
       el("div.actions", {}, next,
-        t.zen ? null : again(() => this.again(plan.words), "Repeat same text"),
+        t.zen ? null : again(() => this.again(t.words, plan), "Repeat same text"),
         missed.length && !lesson ? again(() => this.again(toWords(Array.from({ length: 24 }, (_, i) => missed[i % missed.length]).sort(() => Math.random() - 0.5))), `Practise ${missed.length} missed`) : null,
         verdict?.missed.length ? again(() => this.again(Lessons.fix(lesson, verdict)), "Drill what I missed") : null,
         lesson ? again(() => { this.lesson = null; go("lessons"); }, "All lessons") : null));
   },
 
-  again(words) { this.repeat = words; this.restart({ keep: true }); },
+  /** Type these words next. from: the test they came from, to repeat it with its time limit. */
+  again(words, { key, limitMs, more } = {}) { this.repeat = { words, key, limitMs, more }; this.restart({ keep: true }); },
 
   // --- the bar above the test ----------------------------------------------------
   drawConfig() {
@@ -329,7 +346,7 @@ const Test = {
     const langModes = ["time", "words", "drill"].includes(s.mode) && !L && !this.repeat;
     $("#lang").textContent = langModes ? listName(s.language) : this.repeat && !L ? "practice" : "";
     $("#lang").hidden = !$("#lang").textContent;
-    const rules = L ? [] : [this.plan.dose ? this.plan.dose.title.toLowerCase() : "", this.pace ? `pace ${fixed(this.pace)}` : "", s.suddenDeath !== "off" && !this.plan.zen ? `resets on ${s.suddenDeath.replace("below", "accuracy below")}` : "",
+    const rules = L ? [] : [this.plan.dose ? this.plan.dose.title.toLowerCase() : "", this.pace ? `pace ${fixed(this.pace)}${this.repeatPace ? " (your best on this text)" : ""}` : "", s.suddenDeath !== "off" && !this.plan.zen ? `resets on ${s.suddenDeath.replace("below", "accuracy below")}` : "",
       s.weakKeys && ["time", "words"].includes(s.mode) ? `weak keys ${this.weak().join(" ")}` : ""].filter(Boolean);
     $("#rules").textContent = rules.join(", ");
     if (L) return Lessons.drawBar(L);

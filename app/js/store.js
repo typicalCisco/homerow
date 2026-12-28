@@ -6,7 +6,7 @@
     customId: null, punctuation: false, numbers: false, weakKeys: false, language: "english_1k",
     theme: "serika dark", fontSize: 32, caret: "line", smoothCaret: true,
     liveWpm: false, liveAcc: false, difficulty: "normal", stopOnError: "off", backspace: "on",
-    suddenDeath: "off", pace: "average", blind: false, keyboard: "lessons", lessonLevel: "standard", sound: "off",
+    suddenDeath: "off", pace: "average", repeatPace: true, blind: false, keyboard: "lessons", lessonLevel: "standard", sound: "off",
   };
 
   const load = (key, fallback) => {

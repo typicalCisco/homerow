@@ -229,6 +229,17 @@
     return null;
   }
 
+  /** A short name for a text and its time limit, to recognise the same test later (FNV-1a, 2 x 32 bits). */
+  function textKey(words, limitMs = 0) {
+    const s = words.map((w) => w.t + w.end).join("") + "|" + limitMs;
+    let a = 0x811c9dc5, b = 0x1b873593;
+    for (let i = 0; i < s.length; i++) {
+      a = Math.imul(a ^ s.charCodeAt(i), 0x01000193);
+      b = Math.imul(b ^ s.charCodeAt(i), 0x5bd1e995);
+    }
+    return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+  }
+
   // --- key statistics -------------------------------------------------------
   // stats[char] = {n, miss, ms, timed}. Old tests fade, so the drill follows you as you improve.
 
@@ -364,7 +375,7 @@
     return rows.sort((a, b) => b.score - a.score);
   }
 
-  const api = { TypingTest, consistency, paceAt, learnKeys, learnPairs, slowestPairs, weakest, learnSpeeds, rankWords, rankGroups, highlights };
+  const api = { TypingTest, consistency, paceAt, textKey, learnKeys, learnPairs, slowestPairs, weakest, learnSpeeds, rankWords, rankGroups, highlights };
   if (typeof module !== "undefined") module.exports = api;
   else Object.assign(root, api);
 })(globalThis);

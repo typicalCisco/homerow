@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-const { TypingTest, consistency, learnKeys, learnPairs, slowestPairs, paceAt, weakest, learnSpeeds, rankWords, rankGroups, highlights } = require("../app/js/engine.js");
+const { TypingTest, consistency, learnKeys, learnPairs, slowestPairs, paceAt, textKey, weakest, learnSpeeds, rankWords, rankGroups, highlights } = require("../app/js/engine.js");
 const G = require("../app/js/generate.js"), { LESSONS, SNIPPETS } = require("../app/js/content.js");
 const feed = (t, s, gap = 100, from = 0) => [...s].forEach((c, i) => t.input(c, from + i * gap));
 const make = (s, extra = {}) => new TypingTest({ words: G.toWords(s.split(" ")), ...extra });
@@ -203,4 +203,12 @@ test("generated text is always typable words", () => {
   for (let i = 0; i < 500; i++) assert(drill().length);
   const src = G.wordSource(list, { punctuation: true, numbers: true });
   for (let i = 0; i < 500; i++) assert(!/\s/.test(src()));
+});
+
+test("a repeated text is recognised, with its time limit", () => {
+  const words = (s) => G.toWords(s.split(" "));
+  assert.equal(textKey(words("one two three")), textKey(words("one two three")));
+  assert.notEqual(textKey(words("one two three")), textKey(words("one two there")));
+  assert.notEqual(textKey(words("one two three"), 15000), textKey(words("one two three"), 30000));
+  assert.equal(new Set(Array.from({ length: 5000 }, (_, i) => textKey(words(`word ${i}`)))).size, 5000);
 });
