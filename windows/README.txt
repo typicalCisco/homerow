@@ -1,5 +1,7 @@
 HOMEROW
 An offline typing app in the style of Monkeytype. Made by Cisc.
+The code, lessons, practice sentences and daily doses were written by
+Claude, an AI by Anthropic, to Cisc's ideas.
 https://github.com/typicalCisco/homerow
 
 INSTALL

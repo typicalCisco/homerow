@@ -66,6 +66,6 @@ function drawSettings() {
         Object.keys(WORDS).map((l) => el("option", { value: l, selected: l === s.language }, listName(l)))))),
     ...OPTIONS.map((o) => el("div.set", {}, el("span", {}, o.name), el("span.note", {}, o.note ?? ""),
       el("div.ctl.seg", {}, o.values.map((v) => el("button", { "aria-pressed": String(s[o.key] === v), onclick: () => change(o.key, v) }, say(v)))))),
-    el("p.note", { style: "margin-top:24px;font-size:13px" }, "Homerow is made by Cisc and is free software (GPL-3.0). Word lists and quotes come from Monkeytype (GPL-3.0). This app is separate from Monkeytype and works offline. It goes online only when you press \"Get new doses\"."));
+    el("p.note", { style: "margin-top:24px;font-size:13px" }, "Homerow is made by Cisc and is free software (GPL-3.0). Claude, an AI by Anthropic, wrote the code, lessons, practice sentences and daily doses to Cisc's ideas. Word lists and quotes come from Monkeytype (GPL-3.0). This app is separate from Monkeytype and works offline. It goes online only when you press \"Get new doses\"."));
   scrollTo(0, scroll);
 }

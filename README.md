@@ -1,6 +1,6 @@
 # Homerow
 
-An offline typing app in the style of [Monkeytype](https://monkeytype.com), with letter group and punctuation lessons and a map of your weak keys. Made by **Cisc**.
+An offline typing app in the style of [Monkeytype](https://monkeytype.com), with letter group and punctuation lessons and a map of your weak keys. Made by **Cisc**, with [AI help](#made-with-ai).
 
 ![A typing test in Homerow](docs/typing.png)
 
@@ -54,6 +54,10 @@ There is no build step. Edit a file and open `app/index.html` in a browser.
 
 `node --test test/engine.test.js` checks the scoring. `tools/package.sh` and `tools/package-windows.sh` make the downloads.
 To publish a new version, open **Actions > Check and release > Run workflow** on GitHub and give it a number. It tests the app on Windows first.
+
+## Made with AI
+
+Homerow was Cisc's idea. Cisc chose the features, tried them out and decided what to change. [Claude](https://claude.com), an AI made by Anthropic, wrote the code, the lessons, the practice sentences and the daily doses. AI can get facts wrong, so if a dose looks off, please [open an issue](https://github.com/typicalCisco/homerow/issues).
 
 ## Licence and credits
 
