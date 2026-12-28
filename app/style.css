@@ -35,6 +35,7 @@ header { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; transit
 main { flex: 1; display: flex; flex-direction: column; padding: 28px 0; }
 footer { display: flex; gap: 22px; align-items: center; color: var(--dim); font-size: 13px; }
 footer button { margin-left: auto; }
+footer a { color: var(--sub); }
 .chrome { transition: opacity .15s; }
 body.typing header, body.typing .chrome { opacity: 0; pointer-events: none; }
 body.typing { cursor: none; }

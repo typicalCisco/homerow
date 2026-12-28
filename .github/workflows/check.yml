@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch: # the "Run workflow" button: tests everything, then publishes a release
+  workflow_dispatch: # the "Run workflow" button: tests everything, then publishes the downloads and the web page
     inputs:
       version: { description: "Version to release", required: true, default: "1.0.0" }
 permissions:
@@ -66,3 +66,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
+  website:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: app }
+      - id: deployment
+        uses: actions/deploy-pages@v5

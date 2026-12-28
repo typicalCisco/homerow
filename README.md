@@ -2,6 +2,8 @@
 
 An offline typing app in the style of [Monkeytype](https://monkeytype.com), with letter group and punctuation lessons and a map of your weak keys. Made by **Cisc**, with [AI help](#made-with-ai).
 
+**[Try it in your browser](https://typicalcisco.github.io/homerow/)**, or install it below to use it without internet.
+
 ![A typing test in Homerow](docs/typing.png)
 
 - Timed tests, word counts, quotes, code, full sentences, the alphabet, or your own text
@@ -40,7 +42,7 @@ Open your app launcher and type `homerow`. On Omarchy, the "omarchy" theme copie
 
 ## Your results
 
-They live in `~/.local/share/homerow/profile` on Linux and `%LOCALAPPDATA%\Homerow\profile` on Windows. An update keeps them. **Stats > Save backup** makes a copy.
+They live in `~/.local/share/homerow/profile` on Linux and `%LOCALAPPDATA%\Homerow\profile` on Windows. An update keeps them. The web page keeps its own results in your browser, so clearing that browser's data clears them. **Stats > Save backup** makes a copy.
 
 ## Change it
 
@@ -53,7 +55,7 @@ There is no build step. Edit a file and open `app/index.html` in a browser.
 - `tools/build-data.py`: which Monkeytype word lists are included
 
 `node --test test/engine.test.js` checks the scoring. `tools/package.sh` and `tools/package-windows.sh` make the downloads.
-To publish a new version, open **Actions > Check and release > Run workflow** on GitHub and give it a number. It tests the app on Windows first.
+To publish a new version, open **Actions > Check and release > Run workflow** on GitHub and give it a number. It tests the app on Windows first, then updates the downloads and the web page.
 
 ## Made with AI
 

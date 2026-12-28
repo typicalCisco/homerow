@@ -58,6 +58,9 @@ $("#restart").onclick = () => Test.restart();
 $("#lang").onclick = () => Palette.open("language: ");
 $("#themename").onclick = () => Palette.open("theme: ");
 
+// On the web page, point to the version that works without internet.
+$("#getapp").hidden = !location.protocol.startsWith("http");
+
 (async () => {
   applyLook();
   await document.fonts.load("400 32px 'Roboto Mono'");
