@@ -93,8 +93,18 @@ try {
   assert((await run("Test.pace")) > 60, "a repeated lesson text has no pace");
 
   // Letter group lessons: every step has text, and a round is judged and timed by group.
-  await run("go('lessons')");
-  assert.equal(await run("document.querySelectorAll('.lesson').length"), 5 + 14, "lesson cards are missing");
+  // The typing above uses random words, which may or may not be enough for the personal lessons, so both cases are set up here.
+  const cards = (keys, pairs) => run(`(() => {
+    const names = ["keys", "pairs", "speeds"], before = names.map((k) => Store.load(k, {}));
+    [${JSON.stringify(keys)}, ${JSON.stringify(pairs)}, {}].forEach((x, i) => Store.save(names[i], x));
+    go('lessons');
+    names.forEach((k, i) => Store.save(k, before[i]));
+    return [...document.querySelectorAll('.lesson')].map((c) => c.children[1].textContent);
+  })()`);
+  assert.equal((await cards({}, {})).length, 5 + 14, "lesson cards are missing");
+  const weak = Object.fromEntries([..."abc"].map((ch) => [ch, { n: 20, miss: 10, timed: 10, ms: 5000 }])), slow = Object.fromEntries(["ab", "bc", "ca"].map((k) => [k, { n: 20, ms: 9000 }]));
+  const own = await cards(weak, slow);
+  assert.deepEqual([own.length, own.includes("Your weak spots")], [5 + 14 + 1, true], "no lesson from your own weak spots");
   assert(await run("GROUP_LESSONS.every((l) => [0, 1, 2, 3, 4].every((step) => Lessons.text({ lesson: l, step }).words.length >= 30))"), "a letter group step is too short");
   await run("Lessons.start(GROUP_LESSONS[2], 1); { const at = performance.now(); [...Test.t.words.map((w) => w.t + w.end).join('')].forEach((ch, i) => Test.key(ch, at + i * 150)); }");
   await sleep(300);
