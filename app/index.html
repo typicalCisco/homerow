@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Homerow</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button class="logo" data-go="test" aria-label="Homerow, go to the test">
+    <svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1.5" y="1.5" width="31" height="19" rx="5"/><path d="M7 8h2M13 8h2M19 8h2M25 8h2M9 14h16"/></svg>
+    <span>homerow</span>
+  </button>
+  <nav>
+    <button data-go="test">type</button>
+    <button data-go="lessons">lessons</button>
+    <button data-go="stats">stats</button>
+    <button data-go="settings">settings</button>
+  </nav>
+  <button id="badge" title="Open stats" hidden></button>
+  <select id="session" aria-label="Session"></select>
+  <span id="caps" role="status" hidden>caps lock is on</span>
+</header>
+
+<main>
+  <section id="test">
+    <div id="config" class="chrome"></div>
+    <div id="lessonbar" hidden></div>
+    <div id="typing">
+      <div class="lineinfo"><span id="live"></span><button id="lang" class="chrome"></button><span id="rules" class="chrome"></span></div>
+      <div id="viewport"><div id="words"><div id="caret"></div><div id="pace" hidden></div></div></div>
+      <div id="blur" hidden>press any key to focus</div>
+      <div class="under chrome"><button id="restart" title="Restart (Tab)">restart</button></div>
+      <div id="keys" hidden></div>
+    </div>
+    <div id="result" hidden></div>
+    <textarea id="input" aria-label="Typing input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  </section>
+  <section id="lessons" hidden></section>
+  <section id="stats" hidden></section>
+  <section id="settings" hidden></section>
+</main>
+
+<footer class="chrome">
+  <span><kbd>tab</kbd> restart</span>
+  <span><kbd>esc</kbd> commands</span>
+  <span id="zenhint" hidden><kbd>shift</kbd> <kbd>enter</kbd> finish</span>
+  <button id="themename"></button>
+</footer>
+
+<dialog id="palette" aria-label="Commands">
+  <input id="query" type="text" placeholder="Type a command" aria-label="Search commands" autocomplete="off" spellcheck="false">
+  <div id="options" role="listbox"></div>
+</dialog>
+<dialog id="textbox" aria-label="Your own text"></dialog>
+<div id="toast" role="status"></div>
+<div id="tip" hidden></div>
+
+<script src="data/omarchy.js"></script>
+<script src="data/words.js"></script>
+<script src="data/codewords.js"></script>
+<script src="data/quotes.js"></script>
+<script src="data/history.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/content.js"></script>
+<script src="js/reading.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/generate.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/test.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/dose.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

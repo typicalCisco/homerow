@@ -1,0 +1,7 @@
+# Personal typing data never belongs in the repository.
+*.csv
+homerow-backup-*.json
+# Built downloads
+*.zip
+*.tar.gz
+__pycache__/

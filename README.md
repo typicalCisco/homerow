@@ -1,0 +1,58 @@
+# Homerow
+
+An offline typing app in the style of [Monkeytype](https://monkeytype.com), with punctuation lessons and a map of your weak keys. Made by **Cisc**.
+
+![A typing test in Homerow](docs/typing.png)
+
+- Timed tests, word counts, quotes, code, full sentences, the alphabet, or your own text
+- 14 punctuation and symbol lessons, each ending in a timed test
+- Drills and a lesson built from the keys you miss most
+- A daily dose: one short fact a day to type
+- Word lists in 22 languages, and your Monkeytype history if you import its CSV
+
+Everything you type stays on your computer. There is no account, and it works without internet.
+
+## Install on Windows
+
+1. Download [Homerow-Windows.zip](https://github.com/typicalCisco/homerow/releases/latest/download/Homerow-Windows.zip).
+2. Right-click it and choose **Extract All**.
+3. In the extracted folder, double-click **Install Homerow**. Windows may warn that it doesn't know the publisher, because the app isn't signed. Choose **More info**, then **Run anyway**.
+4. Open Homerow from the Start menu.
+
+It uses Microsoft Edge or Google Chrome to show its window. To take it away, double-click **Remove Homerow**.
+
+## Install on Linux
+
+You need Chromium, Chrome, Brave, Vivaldi or Edge. Download [Homerow-Linux.tar.gz](https://github.com/typicalCisco/homerow/releases/latest/download/Homerow-Linux.tar.gz), then:
+
+    tar xzf Homerow-Linux.tar.gz
+    cd homerow
+    ./install.sh
+
+Open your app launcher and type `homerow`. On Omarchy, the "omarchy" theme copies your desktop colours.
+`./install.sh --remove` takes the app away and keeps your results.
+
+![The punctuation lessons](docs/lessons.png)
+
+## Your results
+
+They live in `~/.local/share/homerow/profile` on Linux and `%LOCALAPPDATA%\Homerow\profile` on Windows. An update keeps them. **Stats > Save backup** makes a copy.
+
+## Change it
+
+There is no build step. Edit a file and open `app/index.html` in a browser.
+
+- `app/js/content.js`: lessons and code snippets
+- `app/js/reading.js`: practice sentences and daily doses
+- `app/js/themes.js`: themes
+- `app/js/store.js`: default settings
+- `tools/build-data.py`: which Monkeytype word lists are included
+
+`node --test test/engine.test.js` checks the scoring. `tools/package.sh` and `tools/package-windows.sh` make the downloads.
+Pushing a tag such as `v1.0.1` tests the app on Windows and publishes a release.
+
+## Licence and credits
+
+Copyright (C) 2026 Cisc. Homerow is free software under the [GNU GPL, version 3](LICENSE): use it, change it and share it under the same licence. It comes with no warranty.
+
+Word lists and quotes come from [Monkeytype](https://github.com/monkeytypegame/monkeytype) (GPL-3.0). Roboto Mono and Lexend Deca are under the SIL Open Font License 1.1. Homerow is a separate project, not affiliated with Monkeytype or with the Homerow app for Mac.

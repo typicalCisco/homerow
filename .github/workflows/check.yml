@@ -1,0 +1,65 @@
+name: Check and release
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test test/engine.test.js
+      - run: python3 -m pip install --user --break-system-packages pillow
+      - run: mkdir dist && tools/package-windows.sh dist/Homerow-Windows.zip && tools/package.sh dist/Homerow-Linux.tar.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: downloads, path: dist }
+  windows:
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: downloads, path: dist }
+      - name: Install from the zip, open the Start menu shortcut's target, type a test, then remove
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # A user folder with a space and an accent in its name, as real ones often have.
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP ('Ama Os' + [char]0xE9 + 'i')
+          Expand-Archive dist/Homerow-Windows.zip $env:RUNNER_TEMP/unzipped
+          $dir = "$env:RUNNER_TEMP\unzipped\Homerow"
+          '' | & "$dir\Install Homerow.cmd"
+          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Homerow.lnk'
+          if (-not (Test-Path $link)) { throw 'No Start menu shortcut' }
+          $s = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+          Write-Host $s.TargetPath $s.Arguments
+          if (-not (Test-Path ($s.IconLocation -replace ',0$', ''))) { throw 'No icon' }
+          $list = [regex]::Matches($s.Arguments, '(?:[^\s"]|"[^"]*")+') | ForEach-Object { $_.Value -replace '"', '' }
+          node test/window.test.mjs windows.png $s.TargetPath @list
+          if ($LASTEXITCODE) { throw 'The app did not work' }
+          Start-Sleep 3
+          '' | & "$dir\Remove Homerow.cmd"
+          if (Test-Path $link) { throw 'The shortcut was not removed' }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Homerow\profile")) { throw 'Results were not kept' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-screenshot, path: windows.png }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [package, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: downloads, path: dist }
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Homerow ${GITHUB_REF_NAME#v}" --notes "Windows - download Homerow-Windows.zip, extract it, and double-click Install Homerow. Linux - download Homerow-Linux.tar.gz, extract it, and run ./install.sh. The README has the details."
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Opens Homerow in its own window. Works without a network connection.
+set -eu
+home="${XDG_DATA_HOME:-$HOME/.local/share}/homerow"
+
+# Copy the colours of the current Omarchy theme, if there is one.
+colors="$HOME/.config/omarchy/current/theme/colors.toml"
+if [[ -r $colors ]]; then
+  {
+    echo "window.OMARCHY={"
+    sed -nE 's/^[[:space:]]*([a-z_]+[0-9]*)[[:space:]]*=[[:space:]]*"(#[0-9A-Fa-f]{6})".*/"\1":"\2",/p' "$colors"
+    echo "};"
+  } >"$home/app/data/omarchy.js"
+fi
+
+for browser in ${HOMEROW_BROWSER:-} chromium google-chrome-stable google-chrome brave brave-browser helium-browser vivaldi-stable microsoft-edge-stable; do
+  command -v "$browser" >/dev/null || continue
+  # A profile of its own keeps your history safe when you clear your browser's data.
+  exec "$browser" --app="file://${home// /%20}/app/index.html" --user-data-dir="$home/profile" \
+    --no-first-run --no-default-browser-check --password-store=basic \
+    --disable-background-networking --disable-component-update --disable-sync "$@"
+done
+
+message="Homerow needs Chromium, Chrome, Brave, Vivaldi or Edge. Install one of them, then try again."
+command -v notify-send >/dev/null && notify-send "Homerow" "$message"
+echo "$message" >&2
+exit 1
