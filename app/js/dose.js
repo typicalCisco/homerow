@@ -2,6 +2,16 @@
 const Dose = {
   FEED: "https://raw.githubusercontent.com/typicalCisco/homerow/main/doses.json",
   BUILT: [...DOSES], // the ones that came with the app, before any downloads
+  // How doses looked before they were corrected on 28 December 2026, to recognise results from then.
+  FORMER: [
+    { id: "why-thunder-follows-lightning", topic: "science", length: 265, key: "1sv0rw1x3js9o" },
+    { id: "the-hobby-that-runs-the-world", topic: "computing", length: 208, key: "clvn5f1ch1ucl" },
+    { id: "nile-and-amazon", topic: "world", length: 209, key: "y898ak14669jm" },
+    { id: "comparative-advantage", topic: "money", length: 208, key: "ve8dgn1d2hd9d" },
+    { id: "eleven-time-zones", topic: "world", length: 206, key: "11o0fiojchho4" },
+    { id: "the-smallest-bone", topic: "mind", length: 222, key: "197stg83pqcoe" },
+    { id: "sound-under-water", topic: "science", length: 209, key: "gfuxdb16gw0bj" },
+  ],
 
   state: () => ({ days: [], seen: [], ...Store.load("dose", {}) }),
   day: (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; },
@@ -50,7 +60,9 @@ const Dose = {
   /** Results from before they recorded their dose: work out which built-in dose each one was. */
   async link() {
     const { seen } = this.state(), length = (r) => r.chars[0] + r.chars[1] + r.chars[3], found = [], groups = {};
-    const byKey = new Map(this.BUILT.map((d) => [textKey(parseText(d.text)), d.id]));
+    const now = this.BUILT.map((d) => ({ id: d.id, topic: d.topic, length: d.text.length, key: textKey(parseText(d.text)) }));
+    const byKey = new Map([...now, ...this.FORMER].map((d) => [d.key, d.id]));
+    const first = [...now.filter((d) => !this.FORMER.some((f) => f.id === d.id)), ...this.FORMER];
     for (const r of [...Store.results.rows].reverse()) { // oldest first
       if (r.dose) continue;
       if (r.text) { if (byKey.has(r.text)) found.push({ ...r, dose: byKey.get(r.text) }); }
@@ -59,7 +71,7 @@ const Dose = {
     // The oldest results kept only the topic and the number of characters, which is nearly always enough.
     // Where doses share both, their order decides, because none came back before all were seen.
     for (const rows of Object.values(groups)) {
-      const fits = this.BUILT.filter((d) => d.topic === rows[0].mode2 && d.text.length === length(rows[0]) && seen.includes(d.id))
+      const fits = first.filter((d) => d.topic === rows[0].mode2 && d.length === length(rows[0]) && seen.includes(d.id))
         .sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id));
       if (fits.length === 1 || fits.length === rows.length) rows.forEach((r, i) => found.push({ ...r, dose: (fits.length === 1 ? fits[0] : fits[i]).id }));
     }

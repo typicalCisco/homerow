@@ -100,8 +100,16 @@ try {
     await Dose.start();
   })()`);
   assert.deepEqual(await run("['old0', 'old1', 'old2'].map((id) => Store.results.rows.find((r) => r.id === id).dose)"), ["ice-floats", "opportunity-cost", "parkinson-s-law"]);
+  // Also when the dose has been corrected since: by its old length, or by the old text's key.
+  await run(`(async () => {
+    const [a, b] = Dose.FORMER, row = { wpm: 40, raw: 40, acc: 97, consistency: 70, duration: 60, language: "english", difficulty: "normal", source: "homerow" };
+    Store.save("dose", { days: [], seen: [a.id, "ice-floats", "opportunity-cost", "parkinson-s-law"] });
+    await Store.results.put([{ ...row, id: "was0", at: 10, chars: [a.length, 0, 0, 0], mode: "daily", mode2: a.topic }, { ...row, id: "was1", at: 11, chars: [5, 0, 0, 0], mode: "practice", mode2: "words", text: b.key }]);
+    await Dose.start();
+  })()`);
+  assert.deepEqual(await run("['was0', 'was1'].map((id) => Store.results.rows.find((r) => r.id === id).dose)"), await run("Dose.FORMER.slice(0, 2).map((d) => d.id)"));
   await run("go('doses')");
-  assert.equal(await run("document.querySelectorAll('.dose').length"), 3);
+  assert.equal(await run("document.querySelectorAll('.dose').length"), 5);
   await run("document.querySelector('.dose .btn').click()");
   assert.equal(await run(typed), await run("DOSES.find((d) => d.id === 'parkinson-s-law').text"), "typing a dose again used another text");
   assert.equal(await run("Test.pace"), 0); // old results did not record their text

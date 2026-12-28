@@ -11,7 +11,7 @@
    "id": "why-thunder-follows-lightning",
    "topic": "science",
    "title": "Why thunder follows lightning",
-   "text": "Lightning heats the air around it to roughly 30,000 degrees Celsius, several times hotter than the surface of the Sun. The air expands so fast that it makes a shock wave: thunder. Count the seconds after the flash and divide by three for the distance in kilometres."
+   "text": "Lightning heats the air around it to roughly 30,000 degrees Celsius, about five times hotter than the surface of the Sun. The air expands so fast that it makes a shock wave: thunder. Count the seconds after the flash and divide by three for the distance in kilometres."
   },
   {
    "id": "binary-search",
@@ -167,7 +167,7 @@
    "id": "the-hobby-that-runs-the-world",
    "topic": "computing",
    "title": "The hobby that runs the world",
-   "text": "In 1991 a student named Linus Torvalds announced a free operating system, \"just a hobby\" that wouldn't be big. Linux now runs most web servers, all the top supercomputers, and the core of every Android phone."
+   "text": "In 1991 a student named Linus Torvalds announced a free operating system, \"just a hobby\" that wouldn't be big. Linux now runs a huge share of web servers, all the top supercomputers, and the core of every Android phone."
   },
   {
    "id": "great-zimbabwe",
@@ -191,7 +191,7 @@
    "id": "nile-and-amazon",
    "topic": "world",
    "title": "Nile and Amazon",
-   "text": "The Nile is usually listed as the longest river, at around 6,650 kilometres. The Amazon is a close rival for length, but in volume there's no contest: it carries far more water to the sea than any other river."
+   "text": "The Nile is usually called the longest river. Its length is often given as around 6,650 kilometres, though measurements differ. In volume there's no contest: the Amazon carries far more water to the sea than any other river."
   },
   {
    "id": "sleep-and-memory",
@@ -281,25 +281,25 @@
    "id": "comparative-advantage",
    "topic": "money",
    "title": "Comparative advantage",
-   "text": "Even if you're better than a friend at every task, you both gain by sharing the work. Each does what costs them least to do, and you trade. David Ricardo used this idea in 1817 to explain why countries trade."
+   "text": "Even if you're better than a friend at every task, you can both gain by sharing the work, as long as your lead isn't equal in all of them. Each does what costs them least to do, and you trade. David Ricardo used this idea in 1817 to explain why countries trade."
   },
   {
    "id": "eleven-time-zones",
    "topic": "world",
    "title": "Eleven time zones",
-   "text": "Russia is so wide that it spans 11 time zones. China is about as wide as the mainland United States, yet it uses a single official time. In its far west, the winter sun can rise at around 10 in the morning."
+   "text": "Russia is so wide that it spans 11 time zones. China is wide enough for five, yet it uses a single official time. In its far west, the winter sun can rise at around 10 in the morning."
   },
   {
    "id": "the-smallest-bone",
    "topic": "mind",
    "title": "The smallest bone",
-   "text": "The stapes, deep in your ear, is the smallest bone in your body, only about 3 millimetres long. It passes vibrations from the eardrum to the inner ear, where they become nerve signals. Every sound you know went through it."
+   "text": "The stapes, deep in your ear, is the smallest bone in your body, only about 3 millimetres long. It passes vibrations from the eardrum to the inner ear, where they become nerve signals. Nearly every sound you know went through it."
   },
   {
    "id": "sound-under-water",
    "topic": "science",
    "title": "Sound under water",
-   "text": "Sound travels at about 343 metres a second in air, but at about 1,500 in water. Water is much harder to compress, so vibrations pass along faster. That's why whales can call to each other over great distances."
+   "text": "Sound travels at about 343 metres a second in air, but at about 1,500 in water. Water is much harder to compress, so vibrations pass along faster. Deep layers of the sea can also trap low sounds, which lets whale calls carry for hundreds of kilometres."
   },
   {
    "id": "the-factor-of-safety",
