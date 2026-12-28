@@ -135,6 +135,52 @@
     return Array.from({ length: n }, wordSource(heavy.length ? heavy : list, { punctuation: kind === "mixed" }));
   }
 
+  /** Where the groups of a lesson sit in a word: [{g, from, to}]. A longer group wins over one inside it. */
+  function findGroups(word, { groups, where = "any" }) {
+    const text = word.toLowerCase().replace(/[^a-z]+$/, ""), out = [];
+    for (const g of groups) {
+      for (let from = text.indexOf(g); from >= 0; from = text.indexOf(g, from + 1)) {
+        const to = from + g.length;
+        if (where === "start" ? from === 0 : where === "end" ? to === text.length : true) out.push({ g, from, to });
+      }
+    }
+    return out.filter((a) => !out.some((b) => b.g.length > a.g.length && b.from <= a.from && b.to >= a.to));
+  }
+
+  /** Text for one step of a letter group lesson, as an array of words. lists: word lists, most common first.
+   *  kind: reaches (the groups alone), words (three words for each group), mixed (with earlier lessons) or sentences. */
+  function groupText(lesson, kind, n, lists, before = [], pool = []) {
+    if (kind === "sentences") {
+      return lesson.sentences ? lessonText(lesson, kind, n) : personalText(kind, n, { chars: [], pairs: lesson.groups }, [], pool);
+    }
+    const rounds = function* (xs) { for (;;) yield* shuffle([...xs]); };
+    if (kind === "reaches") {
+      // Each group a few times in a row, then jumping between them.
+      const out = lesson.groups.flatMap((g) => Array(n < 40 ? 2 : 3).fill(g)), size = Math.max(n, out.length + lesson.groups.length);
+      for (const g of rounds(lesson.groups)) { if (out.length >= size) return out; out.push(g); }
+    }
+    const usable = lists.map((list) => list.filter((w) => w.length > 2 && w.length < 13 && /^[a-z]+$/.test(w))), known = new Map();
+    const wordsFor = (l, g) => {
+      const id = l.id + g;
+      if (!known.has(id)) {
+        const long = { start: 5, end: Math.max(6, g.length + 3) }[l.where] ?? 3; // "thing" is no word ending in -ing
+        const hits = usable.map((list) => list.filter((w) => w !== g && w.length >= long && findGroups(w, l).some((x) => x.g === g)));
+        known.set(id, hits.find((h) => h.length >= 6) ?? hits.at(-1) ?? []);
+      }
+      return known.get(id);
+    };
+    const own = lesson.groups.filter((g) => wordsFor(lesson, g).length).map((g) => [lesson, g]);
+    const old = kind === "mixed" ? before.flatMap((l) => l.groups.filter((g) => wordsFor(l, g).length).map((g) => [l, g])) : [];
+    if (!own.length) return Array.from({ length: n }, () => pick(lesson.groups));
+    const out = [], next = rounds(own), run = kind === "words" ? 3 : 1;
+    while (out.length < n) {
+      const [l, g] = old.length && Math.random() < 0.35 ? pick(old) : next.next().value;
+      const fresh = wordsFor(l, g).filter((w) => !out.slice(-4).includes(w));
+      out.push(...shuffle(fresh.length ? fresh : [...wordsFor(l, g)]).slice(0, run));
+    }
+    return out.slice(0, n);
+  }
+
   /** Sentences on a topic, never the same one twice in a row of n when there are enough. */
   function sentenceText(pool, n) {
     const out = [];
@@ -153,7 +199,7 @@
     return toWords([az.join("")]);
   }
 
-  const api = { rnd, pick, plain, toWords, parseText, wordSource, drillSource, lessonText, personalText, sentenceText, shuffle, symbolSource, alphabet };
+  const api = { rnd, pick, plain, toWords, parseText, wordSource, drillSource, lessonText, personalText, findGroups, groupText, sentenceText, shuffle, symbolSource, alphabet };
   if (typeof module !== "undefined") module.exports = api;
   else Object.assign(root, api);
 })(globalThis);

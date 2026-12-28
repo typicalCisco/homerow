@@ -330,7 +330,8 @@ const Test = {
       el("div.actions", {}, next,
         t.zen ? null : again(() => this.again(t.words, plan), "Repeat same text"),
         missed.length && !lesson ? again(() => this.again(toWords(Array.from({ length: 24 }, (_, i) => missed[i % missed.length]).sort(() => Math.random() - 0.5))), `Practise ${missed.length} missed`) : null,
-        verdict?.missed.length ? again(() => this.again(Lessons.fix(lesson, verdict)), "Drill what I missed") : null,
+        verdict?.missed.length ? again(() => this.again(Lessons.fix(lesson, verdict)), "Drill what I missed")
+          : verdict?.groups?.length > 4 ? again(() => this.again(Lessons.fix(lesson, verdict)), "Drill my slowest groups") : null,
         lesson ? again(() => { this.lesson = null; go("lessons"); }, "All lessons") : null));
   },
 

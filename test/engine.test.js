@@ -1,6 +1,6 @@
 const test = require("node:test"), assert = require("node:assert");
-const { TypingTest, consistency, learnKeys, learnPairs, slowestPairs, paceAt, textKey, weakest, learnSpeeds, rankWords, rankGroups, highlights } = require("../app/js/engine.js");
-const G = require("../app/js/generate.js"), { LESSONS, SNIPPETS } = require("../app/js/content.js");
+const { TypingTest, consistency, learnKeys, learnPairs, slowestPairs, paceAt, textKey, weakest, learnSpeeds, rankWords, rankGroups, groupSpeeds, highlights } = require("../app/js/engine.js");
+const G = require("../app/js/generate.js"), { LESSONS, GROUPS, SNIPPETS } = require("../app/js/content.js");
 const feed = (t, s, gap = 100, from = 0) => [...s].forEach((c, i) => t.input(c, from + i * gap));
 const make = (s, extra = {}) => new TypingTest({ words: G.toWords(s.split(" ")), ...extra });
 
@@ -179,6 +179,41 @@ test("the personal lesson leans on weak letters and pairs", () => {
   assert(!G.personalText("words", 40, spots, list, []).some((w) => ["moon", "hello", "stone"].includes(w)));
   const s = [...Array(60).fill("Dull one here."), ...Array(30).fill("Try every energy bar.")];
   assert(!G.personalText("sentences", 15, spots, list, s).includes("Dull"));
+});
+
+test("letter group lessons are full of their groups", () => {
+  global.window = {};
+  require("../app/data/words.js");
+  const lists = [window.WORDS.english_1k, window.WORDS.english_5k];
+  GROUPS.forEach((l, i) => {
+    const has = (w) => G.findGroups(w, l).length > 0;
+    for (const g of l.groups) assert(lists[1].filter((w) => w !== g && G.findGroups(w, l).some((x) => x.g === g)).length >= 3, `${l.id} ${g}`);
+    for (const n of [20, 50, 90]) {
+      assert(G.groupText(l, "reaches", n, lists).every((w) => l.groups.includes(w)));
+      const words = G.groupText(l, "words", n, lists), mixed = G.groupText(l, "mixed", n, lists, GROUPS.slice(0, i));
+      assert(words.length === n && words.every(has), l.id);
+      assert(mixed.length === n && mixed.filter(has).length >= n * 0.4, l.id);
+    }
+    assert(l.sentences.length >= 12 && l.sentences.every((s) => /^[\x20-\x7e]+$/.test(s) && s.split(" ").filter(has).length >= 3), l.id);
+  });
+  const own = { id: "slowgroups", groups: ["str", "ght"] };
+  assert(/str|ght/.test(G.groupText(own, "sentences", 5, lists, [], [...Array(40).fill("Bright street."), ...Array(40).fill("Dull one here.")]).join(" ")));
+});
+
+test("groups count only where they belong", () => {
+  const at = (w, groups, where) => G.findGroups(w, { groups, where }).map((x) => [x.g, x.from]);
+  assert.deepEqual(at("Mention,", ["tion", "ion"], "end"), [["tion", 3]]);
+  assert.deepEqual(at("incontrol", ["con"], "start"), []);
+  assert.deepEqual(at("banana", ["an"], "any"), [["an", 1], ["an", 3]]);
+});
+
+test("letter groups are timed and judged on their own", () => {
+  const find = (w) => G.findGroups(w, { groups: ["th", "ing"] }), t = make("thing bath the");
+  feed(t, "thing "); feed(t, "bax", 100, 600); t.backspace(); feed(t, "th the", 200, 1000);
+  assert(t.done);
+  assert.deepEqual(groupSpeeds(t.log, t.words, find), [{ text: "th", n: 3, miss: 1, wpm: 80 }, { text: "ing", n: 1, miss: 0, wpm: 120 }]);
+  const m = t.accuracyOn({ test: (ch, at, w) => find(w).some((x) => at >= x.from && at < x.to) });
+  assert.deepEqual([m.n, m.missed], [10, [["t", 1]]]);
 });
 
 test("marks are judged on their own", () => {

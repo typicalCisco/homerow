@@ -62,6 +62,17 @@ try {
   assert.equal(await run("Test.pace"), 0);
   await press("Repeat same text");
   assert((await run("Test.pace")) > 60, "a repeated lesson text has no pace");
+
+  // Letter group lessons: every step has text, and a round is judged and timed by group.
+  await run("go('lessons')");
+  assert.equal(await run("document.querySelectorAll('.lesson').length"), 5 + 14, "lesson cards are missing");
+  assert(await run("GROUP_LESSONS.every((l) => [0, 1, 2, 3, 4].every((step) => Lessons.text({ lesson: l, step }).words.length >= 30))"), "a letter group step is too short");
+  await run("Lessons.start(GROUP_LESSONS[2], 1); { const at = performance.now(); [...Test.t.words.map((w) => w.t + w.end).join('')].forEach((ch, i) => Test.key(ch, at + i * 150)); }");
+  await sleep(300);
+  assert(await run("Store.load('course', {}).endings[1].passed"), "a clean round of letter groups did not pass");
+  assert(await run("document.querySelector('.verdict').textContent.includes('slowest groups, in wpm')"), "no speed for each group");
+  await press("Drill my slowest groups");
+  assert.equal(await run("Test.t.words.length"), 36);
   await run("Test.lesson = null");
 
   // A timed test keeps its time limit when repeated, and new text has no pace from an old one.

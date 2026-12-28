@@ -30,6 +30,9 @@ function commands() {
   add("code: programming symbols", () => { s.codeKind = "symbols"; setMode("code"); }, s.mode === "code" && s.codeKind === "symbols");
   add("add your own sentences", () => { s.topic = "mine"; setMode("sentences"); editSentences(); });
   if (Lessons.personal()) add("lesson: your weak spots", () => Lessons.startPersonal());
+  const slow = Lessons.slowGroups();
+  if (slow) add("lesson: your slowest groups", () => Lessons.startPersonal(slow));
+  for (const l of GROUP_LESSONS) add(`lesson: ${l.title.toLowerCase()}`, () => Lessons.start(l));
   add("lesson: daily review", () => Lessons.startReview());
   add("add your own text", () => { setMode("custom"); editText(); });
   for (const t in THEMES) add(`theme: ${t}`, () => setSetting("theme", t), s.theme === t, t);

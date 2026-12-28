@@ -12,7 +12,7 @@
       this.opts = opts; // {stopOnError, backspace, difficulty}
       this.i = 0;
       this.typed = [""];
-      this.log = []; // {ms, exp, got, ok, w: index of the word}
+      this.log = []; // {ms, exp, got, ok, w: index of the word, at: place in the word}
       this.snaps = []; // net wpm at the end of each full second
       this.done = false;
       this.failed = null;
@@ -66,7 +66,7 @@
       const exp = this.word.t[this.cur.length] ?? this.word.end;
       const ok = ch === exp;
       if (this.cur.length >= this.word.t.length + MAX_EXTRA) return false;
-      this.log.push({ ms, exp, got: ch, ok, w: this.i });
+      this.log.push({ ms, exp, got: ch, ok, w: this.i, at: this.cur.length });
       if (!ok && this.opts.difficulty === "master") return this.#fail(ms);
       if (!ok && this.opts.stopOnError === "letter") return true;
       this.typed[this.i] += ch;
@@ -80,7 +80,7 @@
       const wanted = this.word.end || " ";
       const exp = this.cur.length < this.word.t.length ? this.word.t[this.cur.length] : wanted;
       const ok = complete && ch === wanted;
-      this.log.push({ ms, exp, got: ch, ok, w: this.i });
+      this.log.push({ ms, exp, got: ch, ok, w: this.i, at: this.cur.length });
       if (!ok && this.opts.difficulty === "master") return this.#fail(ms);
       // Enter and space are not interchangeable: code and line breaks need the right one.
       if (ch !== wanted) return true;
@@ -168,7 +168,7 @@
 
     /** Accuracy on some characters only, with the ones missed: {n, acc, missed: [[ch, times]]}. */
     accuracyOn(marks) {
-      const hits = this.log.filter((k) => k.exp && !/\s/.test(k.exp) && marks.test(k.exp)), missed = {};
+      const hits = this.log.filter((k) => k.exp && !/\s/.test(k.exp) && marks.test(k.exp, k.at, this.words[k.w].t)), missed = {};
       for (const k of hits) if (!k.ok) missed[k.exp] = (missed[k.exp] ?? 0) + 1;
       const bad = hits.filter((k) => !k.ok).length;
       return { n: hits.length, acc: hits.length ? 100 - (100 * bad) / hits.length : 100, missed: Object.entries(missed).sort((a, b) => b[1] - a[1]) };
@@ -357,6 +357,24 @@
   const rankGroups = (groups = {}, minSeen = 4) => Object.entries(groups).filter(([, g]) => g.n >= minSeen)
     .map(([text, g]) => ({ text, n: Math.round(g.n), wpm: wpmOf(2, g.ms / g.n) })).sort((a, b) => b.wpm - a.wpm);
 
+  /** How each letter group went in one test, slowest first: {text, n, miss, wpm}. find(word) gives its groups as
+   *  [{g, from, to}]. Only groups typed right at once are timed, first letter to last; wpm is 0 with none of those. */
+  function groupSpeeds(log, words, find) {
+    const byWord = new Map(), rows = {};
+    for (const k of log) byWord.set(k.w, [...(byWord.get(k.w) ?? []), k]);
+    for (const [w, keys] of byWord) {
+      for (const { g, from, to } of find(words[w].t)) {
+        const own = keys.filter((k) => k.at >= from && k.at < to), whole = keys.some((k) => k.at === to - 1);
+        if (!whole) continue; // the clock ran out in the middle of it
+        const r = (rows[g] ??= { text: g, n: 0, miss: 0, times: 0, ms: 0 });
+        r.n++;
+        if (own.some((k) => !k.ok)) r.miss++;
+        else if (own.length === to - from && own.at(-1).ms > own[0].ms) { r.times++; r.ms += own.at(-1).ms - own[0].ms; }
+      }
+    }
+    return Object.values(rows).map(({ text, n, miss, times, ms }) => ({ text, n, miss, wpm: times ? wpmOf(text.length - 1, ms / times) : 0 })).sort((a, b) => a.wpm - b.wpm);
+  }
+
   /** The best word and run of one test, for its result. */
   function highlights(log, words) {
     const parts = typedWords(log, words), timed = parts.filter((p) => p.clean && p.from !== null && core(p.t))
@@ -375,7 +393,7 @@
     return rows.sort((a, b) => b.score - a.score);
   }
 
-  const api = { TypingTest, consistency, paceAt, textKey, learnKeys, learnPairs, slowestPairs, weakest, learnSpeeds, rankWords, rankGroups, highlights };
+  const api = { TypingTest, consistency, paceAt, textKey, learnKeys, learnPairs, slowestPairs, weakest, learnSpeeds, rankWords, rankGroups, groupSpeeds, highlights };
   if (typeof module !== "undefined") module.exports = api;
   else Object.assign(root, api);
 })(globalThis);

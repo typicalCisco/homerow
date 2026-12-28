@@ -1,4 +1,4 @@
-// Punctuation lessons and code snippets. Edit freely: the app reads whatever is here.
+// Punctuation lessons, letter group lessons and code snippets. Edit freely: the app reads whatever is here.
 // In `shapes`, w is a random word, W a capitalised one and 9 a digit. `marks` says which characters
 // a lesson trains; they have to be accurate on their own, not just the text as a whole.
 (function (root) {
@@ -255,7 +255,32 @@ ORDER BY spent DESC;`,
     ],
   };
 
-  const api = { LESSONS, SNIPPETS };
+  // Letter group lessons, for speed: the bits English words are made of, typed as one movement.
+  // `where` says where a group counts: "any" place in a word, only at its "start", or only at its "end".
+  const GROUPS = [
+    { id: "pairs", title: "Common pairs", where: "any", groups: "th he in er an re on at en nd or es st te it".split(" "),
+      tip: "Think of each pair as one movement, not two keys. TH and AN pass from hand to hand; ER, RE and IN roll across neighbouring fingers.",
+      use: "Let the pairs run together inside each word, and keep the beat even from one word to the next.",
+      sentences: ["The other three went there in the end.", "He then read the letter to his sister.", "An honest answer is better than a neat one.", "Her brother lent them the tent on the hill.", "They were here at ten and then went on.", "The best tea in the store is on the top shelf.", "One of the men sat near the rest of them.", "Send the note on the desk to the printer.", "It is the first test, and the hardest one yet.", "The interest rate went over ten percent.", "There is another street at the end of the road.", "Rita sent her mother an orange winter hat."] },
+    { id: "threes", title: "Common threes", where: "any", groups: "the and ing ion ent for tha her ter ate ver all you his".split(" "),
+      tip: "THE and AND change hands on every key, so they can be very quick. ION stays on the right hand: middle, ring, index.",
+      use: "Read a word ahead. Your hands know these groups, so let your eyes move on while they finish.",
+      sentences: ["The water and the weather were both getting colder.", "You all have the same information in your letter.", "They are waiting for the other version of the story.", "After the meeting, we all went for another long walk.", "His father and mother never forgot that evening.", "Are you going to the central station later this evening?", "That question went over the heads of all the students.", "She handed the form to the director and waited for the answer.", "Every winter, the whole village gathers for the lantern festival.", "You can create a better plan than that before the event.", "The painter spent all morning mixing the right shade of green.", "For this recipe, you need all the butter and half the water."] },
+    { id: "endings", title: "Word endings", where: "end", groups: "ing tion ment ed ly ers ent ence able ness ity ive ate ous".split(" "),
+      tip: "Start the ending before you have finished the word. TION is left index, then right middle, ring and index; roll through it.",
+      use: "Speed drops at the end of long words. Push through the ending and straight into the space.",
+      sentences: ["The management made an announcement about the payment.", "She quickly noticed the difference and corrected the mistake.", "Kindness and honesty are more valuable than cleverness.", "The players started training early and finished slowly.", "Nobody mentioned the possibility of another investment.", "The solution needed patience, attention, and a little creativity.", "Drivers complained loudly about the parking arrangement.", "His confidence and calmness made the interview enjoyable.", "The government promised action on education and employment.", "An active community is a safe and comfortable environment.", "They carefully separated the dangerous and expensive equipment.", "Reading daily is a reliable way of improving your concentration."] },
+    { id: "beginnings", title: "Word beginnings", where: "start", groups: "con com pro pre dis int exp per res tra sta imp".split(" "),
+      tip: "Come out of the space bar already aiming at the first three letters. CON and COM go left middle, right ring, right index.",
+      use: "A fast start makes the whole word fast. Look at the next word while your thumb is on the space.",
+      sentences: ["The company promised to complete the project this month.", "Please contact the person responsible for the contract.", "The professor explained the results of the experiment.", "It is impossible to predict the price of transport.", "Perhaps we should discuss the problem in private first.", "Students prepared a presentation on the internet and trade.", "The committee expects to respond to every complaint.", "Constant practice will improve your performance.", "Our products are protected during international transport.", "The staff compared the proposal with the previous contract.", "She started an interesting conversation with a stranger on the train.", "Imported computers are expensive, so protect them properly."] },
+    { id: "chunks", title: "Longer chunks", where: "any", groups: "ation ight ould ough ther ever ment ence able ction port ress".split(" "),
+      tip: "Four or five letters in one go. If a chunk breaks up, slow it down until it is smooth, then speed up again.",
+      use: "These chunks turn long words into short ones: in-form-ation is three movements, not eleven keys.",
+      sentences: ["You could have brought the other information last night.", "We thought the operation might take the whole night.", "They would rather travel together, even in rough weather.", "The report should mention every action the department took.", "Nevertheless, the right equipment made a real difference.", "I bought enough light bulbs for the whole apartment.", "Whatever happens, the reservation should be comfortable.", "Their father caught the last flight to the northern airport.", "She fought for better education throughout her life.", "The station might close, although nobody has confirmed it.", "In the address, he expressed support for a new direction.", "Everything in this section is important, so read it through."] },
+  ];
+
+  const api = { LESSONS, GROUPS, SNIPPETS };
   if (typeof module !== "undefined") module.exports = api;
   else Object.assign(root, api);
 })(globalThis);
