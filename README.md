@@ -49,7 +49,7 @@ There is no build step. Edit a file and open `app/index.html` in a browser.
 - `tools/build-data.py`: which Monkeytype word lists are included
 
 `node --test test/engine.test.js` checks the scoring. `tools/package.sh` and `tools/package-windows.sh` make the downloads.
-Pushing a tag such as `v1.0.1` tests the app on Windows and publishes a release.
+To publish a new version, open **Actions > Check and release > Run workflow** on GitHub and give it a number. It tests the app on Windows first.
 
 ## Licence and credits
 

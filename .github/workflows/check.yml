@@ -2,8 +2,10 @@ name: Check and release
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  workflow_dispatch: # the "Run workflow" button: tests everything, then publishes a release
+    inputs:
+      version: { description: "Version to release", required: true, default: "1.0.0" }
 permissions:
   contents: read
 jobs:
@@ -52,7 +54,7 @@ jobs:
         if: always()
         with: { name: windows-screenshot, path: windows.png }
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: [package, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -60,6 +62,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: downloads, path: dist }
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Homerow ${GITHUB_REF_NAME#v}" --notes "Windows - download Homerow-Windows.zip, extract it, and double-click Install Homerow. Linux - download Homerow-Linux.tar.gz, extract it, and run ./install.sh. The README has the details."
+      - run: gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Homerow $VERSION" --notes "Windows - download Homerow-Windows.zip, extract it, and double-click Install Homerow. Linux - download Homerow-Linux.tar.gz, extract it, and run ./install.sh. The README has the details."
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
