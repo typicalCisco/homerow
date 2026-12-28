@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-const { TypingTest, consistency, learnKeys, learnPairs, slowestPairs, paceAt, weakest } = require("../app/js/engine.js");
+const { TypingTest, consistency, learnKeys, learnPairs, slowestPairs, paceAt, weakest, learnSpeeds, rankWords, rankGroups, highlights } = require("../app/js/engine.js");
 const G = require("../app/js/generate.js"), { LESSONS, SNIPPETS } = require("../app/js/content.js");
 const feed = (t, s, gap = 100, from = 0) => [...s].forEach((c, i) => t.input(c, from + i * gap));
 const make = (s, extra = {}) => new TypingTest({ words: G.toWords(s.split(" ")), ...extra });
@@ -106,6 +106,45 @@ test("slow key pairs", () => {
   let ms = 0;
   for (let i = 0; i < 10; i++) for (const [c, gap] of [["t", 100], ["h", 300], ["e", 90], [" ", 80]]) log.push({ ms: (ms += gap), exp: c, got: c, ok: true });
   assert.deepEqual(slowestPairs(learnPairs({}, log)).map((p) => [p.pair, Math.round(p.avg)]), [["th", 300], ["he", 90]]);
+});
+
+test("word speeds: clean words only, timed from the space before", () => {
+  const t = make("one stone, stnoe there"); feed(t, "one stone, stx"); t.backspace(); feed(t, "noe there", 50, 1400);
+  const s = learnSpeeds({}, t.log, t.words);
+  assert.deepEqual(s.words, { stone: { ms: [500], miss: 0 }, stnoe: { ms: [], miss: 1 }, there: { ms: [250], miss: 0 } }); // the first word has no key before it
+  assert.equal(s.groups.sto.n, 1); assert(!s.groups.stn);
+  assert.deepEqual(highlights(t.log, t.words).word, { text: "there", wpm: 240 });
+  assert.equal(s.runs.length, 0); // no three clean words in a row after the first
+});
+
+test("a word fixed after going back is not clean", () => {
+  const t = make("one two three four"); feed(t, "one twx "); t.backspace(true); t.backspace(true); feed(t, "two three four", 100, 900);
+  const s = learnSpeeds({}, t.log, t.words);
+  assert.deepEqual(s.words.two, { ms: [], miss: 1 }); assert.deepEqual(s.words.three.ms, [500]);
+});
+
+test("runs of three words keep the best and never overlap", () => {
+  const text = "go stone there large small house plant";
+  let t = make(text); feed(t, text);
+  let s = learnSpeeds({}, t.log, t.words, 1);
+  assert.equal(s.runs.length, 2); assert.equal(s.runs[0].wpm, 120); assert.equal(s.runs[0].text, "stone there large");
+  t = make(text); feed(t, text, 50); s = learnSpeeds(s, t.log, t.words, 2);
+  assert.deepEqual(s.runs.map((r) => [r.wpm, r.at]), [[240, 2], [240, 2]]);
+  t = make(text); feed(t, text, 200); assert.deepEqual(learnSpeeds(s, t.log, t.words, 3).runs, s.runs);
+});
+
+test("ranking words and letter groups", () => {
+  let s = {};
+  for (let i = 0; i < 12; i++) { const t = make("a quick there slow"); feed(t, "a quick", 50); feed(t, " there", 100, 350); feed(t, " slow", 200, 1000); s = learnSpeeds(s, t.log, t.words); }
+  assert.deepEqual(rankWords(s.words).map((r) => [r.text, r.n]), [["quick", 10], ["there", 10], ["slow", 10]]);
+  assert.equal(Math.round(rankGroups(s.groups)[0].wpm), 240); assert.equal(rankGroups(s.groups).at(-1).text, "low");
+});
+
+test("old words make room for new ones", () => {
+  const list = Array.from({ length: 4100 }, (_, i) => "w" + [...String(i)].map((d) => "abcdefghij"[d]).join("") + "x");
+  const t = make(["go", ...list].join(" ")); feed(t, ["go", ...list].join(" "));
+  const names = Object.keys(learnSpeeds({}, t.log, t.words).words);
+  assert.equal(names.length, 4000); assert.equal(names.at(-1), list.at(-1));
 });
 
 test("symbols are typable", () => {

@@ -6,6 +6,7 @@ An offline typing app in the style of [Monkeytype](https://monkeytype.com), with
 
 - Timed tests, word counts, quotes, code, full sentences, the alphabet, or your own text
 - 14 punctuation and symbol lessons, each ending in a timed test
+- Your fastest and slowest words, three-word runs and letter groups
 - Drills and a lesson built from the keys you miss most
 - A daily dose: one short fact a day to type
 - Word lists in 22 languages, and your Monkeytype history if you import its CSV

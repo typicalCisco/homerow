@@ -12,7 +12,7 @@
       this.opts = opts; // {stopOnError, backspace, difficulty}
       this.i = 0;
       this.typed = [""];
-      this.log = []; // {ms, exp, got, ok}
+      this.log = []; // {ms, exp, got, ok, w: index of the word}
       this.snaps = []; // net wpm at the end of each full second
       this.done = false;
       this.failed = null;
@@ -58,7 +58,7 @@
         this.word.t += ch;
         this.typed[this.i] += ch;
       }
-      this.log.push({ ms, exp: ch, got: ch, ok: true });
+      this.log.push({ ms, exp: ch, got: ch, ok: true, w: this.i });
       return true;
     }
 
@@ -66,7 +66,7 @@
       const exp = this.word.t[this.cur.length] ?? this.word.end;
       const ok = ch === exp;
       if (this.cur.length >= this.word.t.length + MAX_EXTRA) return false;
-      this.log.push({ ms, exp, got: ch, ok });
+      this.log.push({ ms, exp, got: ch, ok, w: this.i });
       if (!ok && this.opts.difficulty === "master") return this.#fail(ms);
       if (!ok && this.opts.stopOnError === "letter") return true;
       this.typed[this.i] += ch;
@@ -80,7 +80,7 @@
       const wanted = this.word.end || " ";
       const exp = this.cur.length < this.word.t.length ? this.word.t[this.cur.length] : wanted;
       const ok = complete && ch === wanted;
-      this.log.push({ ms, exp, got: ch, ok });
+      this.log.push({ ms, exp, got: ch, ok, w: this.i });
       if (!ok && this.opts.difficulty === "master") return this.#fail(ms);
       // Enter and space are not interchangeable: code and line breaks need the right one.
       if (ch !== wanted) return true;
@@ -263,6 +263,97 @@
   const slowestPairs = (pairs, minSeen = 4) => Object.entries(pairs).filter(([, p]) => p.n >= minSeen)
     .map(([pair, p]) => ({ pair, avg: p.ms / p.n })).sort((a, b) => b.avg - a.avg);
 
+  // --- fastest words, runs of three words and letter groups --------------------
+  // Only text typed right the first time is timed. Everything is timed from the key before it to its
+  // last letter, so the reach out of the space bar counts and short and long words compare fairly.
+  const KEEP = { tries: 10, words: 4000, runs: 10 }, RUN = 3;
+  const wpmOf = (letters, ms) => (letters * 12000) / ms;
+  /** A word without the marks after it, or "" if it is not a plain word of three letters or more. */
+  const core = (t) => /^(\p{L}[\p{L}\p{M}'-]*\p{L})[.,;:!?)"'\]]*$/u.exec(t)?.[1].match(/^.{3,}$/u)?.[0] ?? "";
+
+  /** The words of a finished test, in order: {t, w, from, keys, clean, missed}. */
+  function typedWords(log, words) {
+    const parts = [];
+    log.forEach((k, i) => {
+      if (!i || log[i - 1].w !== k.w) parts.push({ w: k.w, t: words[k.w].t, from: i ? log[i - 1].ms : null, keys: [] });
+      parts.at(-1).keys.push(k);
+    });
+    const visits = {};
+    for (const p of parts) visits[p.w] = (visits[p.w] ?? 0) + 1;
+    for (const p of parts) {
+      const letters = p.keys.slice(0, p.t.length), steady = p.keys.every((k, i) => k.ms - (i ? p.keys[i - 1].ms : p.from ?? k.ms) < 1500);
+      p.missed = p.keys.some((k) => !k.ok);
+      p.clean = visits[p.w] === 1 && !p.missed && steady && letters.map((k) => k.got).join("") === p.t && p.keys.length <= p.t.length + 1;
+    }
+    return parts;
+  }
+
+  /** The fastest runs of three words in one test, none sharing a word. */
+  function runsIn(parts) {
+    const all = [];
+    for (let i = 0; i + RUN <= parts.length; i++) {
+      const run = parts.slice(i, i + RUN), text = run.map((p) => p.t).join(" "), last = run.at(-1);
+      if (run[0].from === null || text.length < 11 || !run.every((p, k) => p.clean && p.w === run[0].w + k && /\p{L}/u.test(p.t))) continue;
+      const ms = last.keys[last.t.length - 1].ms - run[0].from;
+      if (ms > 0) all.push({ i, text, wpm: wpmOf(text.length, ms) });
+    }
+    const out = [];
+    for (const r of all.sort((a, b) => b.wpm - a.wpm)) if (out.every((o) => Math.abs(o.i - r.i) >= RUN)) out.push(r);
+    return out;
+  }
+
+  /** speeds = {words: {word: {ms: [latest times], miss}}, groups: {ing: {n, ms}}, runs: [{text, wpm, at}]} */
+  function learnSpeeds(speeds, log, words, at = 0) {
+    const s = { words: {}, groups: {}, runs: [], ...speeds }, parts = typedWords(log, words);
+    for (const g of Object.values(s.groups)) { g.n *= 0.985; g.ms *= 0.985; }
+    for (const p of parts) {
+      const word = core(p.t);
+      if (!word) continue;
+      const ms = p.clean && p.from !== null ? p.keys[word.length - 1].ms - p.from : 0;
+      if (ms > 0 || p.missed) {
+        const row = s.words[word] ?? { ms: [], miss: 0 };
+        if (ms > 0) row.ms = [...row.ms, Math.round(ms)].slice(-KEEP.tries);
+        else row.miss++;
+        delete s.words[word]; // back in at the end, so the words not seen for longest come first
+        s.words[word] = row;
+      }
+      if (!p.clean) continue;
+      for (let i = 2; i < word.length; i++) {
+        const three = word.slice(i - 2, i + 1), gap = p.keys[i].ms - p.keys[i - 2].ms;
+        if (!/^\p{Ll}{3}$/u.test(three) || gap <= 0) continue;
+        const g = (s.groups[three] ??= { n: 0, ms: 0 });
+        g.n++;
+        g.ms += gap;
+      }
+    }
+    const names = Object.keys(s.words);
+    for (const old of names.slice(0, Math.max(0, names.length - KEEP.words))) delete s.words[old];
+    const best = new Map();
+    for (const { text, wpm } of runsIn(parts)) best.set(text, { text, wpm: +wpm.toFixed(1), at });
+    for (const r of s.runs) if (!(best.get(r.text)?.wpm > r.wpm)) best.set(r.text, r);
+    s.runs = [...best.values()].sort((a, b) => b.wpm - a.wpm).slice(0, KEEP.runs);
+    return s;
+  }
+
+  /** Words from fastest to slowest: {text, wpm, n, miss}. Three clean tries are enough to rank, or two while few have three. */
+  function rankWords(words = {}) {
+    const rows = Object.entries(words).map(([text, { ms, miss }]) => ({ text, n: ms.length, miss, wpm: ms.length ? wpmOf(text.length, ms.reduce((a, b) => a + b, 0) / ms.length) : 0 }));
+    const sure = rows.filter((r) => r.n >= 3);
+    return (sure.length >= 20 ? sure : rows.filter((r) => r.n >= 2)).sort((a, b) => b.wpm - a.wpm);
+  }
+
+  /** Letter groups from fastest to slowest, the same way. */
+  const rankGroups = (groups = {}, minSeen = 4) => Object.entries(groups).filter(([, g]) => g.n >= minSeen)
+    .map(([text, g]) => ({ text, n: Math.round(g.n), wpm: wpmOf(2, g.ms / g.n) })).sort((a, b) => b.wpm - a.wpm);
+
+  /** The best word and run of one test, for its result. */
+  function highlights(log, words) {
+    const parts = typedWords(log, words), timed = parts.filter((p) => p.clean && p.from !== null && core(p.t))
+      .map((p) => { const text = core(p.t); return { text, wpm: wpmOf(text.length, p.keys[text.length - 1].ms - p.from) }; })
+      .filter((x) => Number.isFinite(x.wpm)).sort((a, b) => b.wpm - a.wpm);
+    return { word: timed[0] ?? null, run: runsIn(parts)[0] ?? null };
+  }
+
   /** Characters from weakest to strongest: errors weigh most, then slowness. */
   function weakest(stats, minSeen = 6) {
     const rows = Object.entries(stats).filter(([, s]) => s.n >= minSeen)
@@ -273,7 +364,7 @@
     return rows.sort((a, b) => b.score - a.score);
   }
 
-  const api = { TypingTest, consistency, paceAt, learnKeys, learnPairs, slowestPairs, weakest };
+  const api = { TypingTest, consistency, paceAt, learnKeys, learnPairs, slowestPairs, weakest, learnSpeeds, rankWords, rankGroups, highlights };
   if (typeof module !== "undefined") module.exports = api;
   else Object.assign(root, api);
 })(globalThis);

@@ -238,6 +238,7 @@ const Test = {
     if (!t.zen && t.log.length > 3) {
       Store.save("keys", learnKeys(Store.load("keys", {}), t.log));
       Store.save("pairs", learnPairs(Store.load("pairs", {}), t.log));
+      if (timesWords(plan.info)) Store.save("speeds", learnSpeeds(Store.load("speeds", {}), t.log, t.words, Date.now()));
     }
     if (t.failed === "mistake" || t.failed === "accuracy") {
       const last = t.log.at(-1);
@@ -278,7 +279,7 @@ const Test = {
     const t = this.t, missed = t.zen ? [] : t.missedWords();
     const fact = (name, value, plain) => el("div", {}, el("dt", {}, name), el("dd" + (plain ? ".plain" : ""), {}, value));
     const passed = !!verdict?.passed;
-    const s = r.series;
+    const s = r.series, top = real && !t.zen && timesWords(plan.info) ? highlights(t.log, t.words) : {};
     const why = t.failed ? `Stopped: ${t.failed} difficulty ends the test on ${t.failed === "master" ? "any mistake" : "a wrong word"}.`
       : !real ? "Too short or too inaccurate to count, so it was not saved." : null;
     const again = (fn, label, key) => el("button.btn", { onclick: fn }, label, key ? el("span", {}, " ", el("kbd", {}, key)) : null);
@@ -303,6 +304,8 @@ const Test = {
         fact("test", `${plan.info.mode} ${plan.info.mode2}`, true), fact("raw", fixed(r.raw)),
         fact("characters", r.chars.join("/")), fact("consistency", fixed(r.consistency) + "%"), fact("time", fixed(r.duration, plan.info.mode === "alphabet" ? 2 : 1) + "s"),
         bestTime !== null ? fact("previous best", fixed(bestTime, 2) + "s") : best !== null ? fact("previous best", fixed(best, 1)) : null,
+        top.word ? fact("fastest word", `${top.word.text} (${fixed(top.word.wpm)} wpm)`, true) : null,
+        top.run ? fact("fastest three in a row", `${top.run.text} (${fixed(top.run.wpm)} wpm)`, true) : null,
         plan.source ? fact("from", plan.source, true) : null),
       isBest ? el("p", {}, el("span.badge", {}, "new personal best")) : null,
       verdict ? Lessons.report(verdict) : null,
@@ -368,6 +371,8 @@ const sameTest = (a, b) => ["mode", "mode2", "punctuation", "numbers"].every((k)
 
 /** Ordinary text, so its speed can be compared: not alphabet runs, zen or repeated practice. */
 const isText = (r) => ["time", "words", "quote", "sentences", "daily"].includes(r.mode);
+/** Tests whose words count towards your fastest: repeated texts, lessons and the alphabet do not. */
+const timesWords = (r) => isText(r) || ["custom", "drill", "code"].includes(r.mode);
 const average = (rows) => rows.reduce((a, r) => a + r.wpm, 0) / rows.length;
 
 function setMode(mode) {

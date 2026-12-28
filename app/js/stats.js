@@ -17,8 +17,8 @@ const Stats = {
       el("div.filters", {}, pick,
         names.length ? el("select", { "aria-label": "Session", onchange: (e) => { this.session = e.target.value; this.limit = 15; this.draw(); } },
           el("option", { value: "" }, "all sessions"), names.map((n) => el("option", { value: n, selected: n === this.session }, n))) : null, el("span.note", {}, `${rows.length} ${rows.length === 1 ? "test" : "tests"}`)),
-      ...(rows.length ? [this.totals(rows), this.progress(rows), this.bests(all), this.keys(), this.table(rows)]
-        : [el("p.note", {}, "No results yet. Finish a test, or bring in your Monkeytype history below."), this.keys()]),
+      ...(rows.length ? [this.totals(rows), this.progress(rows), this.bests(all), this.speeds(), this.keys(), this.table(rows)]
+        : [el("p.note", {}, "No results yet. Finish a test, or bring in your Monkeytype history below."), this.speeds(), this.keys()]),
       this.files(every));
   },
 
@@ -52,6 +52,41 @@ const Stats = {
         el("td", {}, top ? pretty(top.language) : ""), el("td", {}, top ? new Date(top.at).toLocaleDateString() : ""));
     }));
     return el("div.block", {}, el("h2", {}, "Personal bests"), this.grid(["test", "wpm", "accuracy", "language", "date"], cells));
+  },
+
+  speedView: "words",
+  /** Fastest and slowest words, runs of three words, and letter groups. */
+  speeds() {
+    const block = el("div.block"), views = { words: "words", runs: "three in a row", groups: "letter groups" };
+    const draw = () => {
+      const data = Store.load("speeds", {}), view = this.speedView;
+      const seg = el("div.seg", {}, Object.entries(views).map(([k, name]) => el("button", { "aria-pressed": String(k === view), onclick: () => { this.speedView = k; draw(); block.querySelector(".seg [aria-pressed=true]").focus({ preventScroll: true }); } }, name)));
+      const rows = view === "words" ? rankWords(data.words) : view === "groups" ? rankGroups(data.groups) : data.runs ?? [];
+      // Short lists are split in half, so nothing is both fast and slow.
+      const size = view === "runs" ? 10 : Math.min(10, Math.ceil(rows.length / 2)), fast = rows.slice(0, size), slow = view === "runs" ? [] : rows.slice(size).slice(-10).reverse();
+      const top = rows[0]?.wpm ?? 1;
+      const list = (title, part) => el("div", {}, el("h3", {}, title), el("ol.speeds", {}, part.map((r) => {
+        const tries = view === "runs" ? new Date(r.at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+          : view === "words" ? `average of the last ${r.n} clean tries` + (r.miss ? `\nmistyped ${r.miss} ${r.miss === 1 ? "time" : "times"}` : "") : `typed about ${r.n} times lately`;
+        return el("li", { onmousemove: (e) => showTip(`${r.text}: ${fixed(r.wpm)} wpm\n${tries}`, e.clientX, e.clientY), onmouseleave: () => showTip("") },
+          el("span.bar", { style: `width:${fixed((100 * r.wpm) / top, 1)}%` }), el("b", {}, r.text), el("span", {}, fixed(r.wpm)));
+      })));
+      const note = {
+        words: "Words of three letters or more, by your average wpm over the last 10 times you typed each one without a mistake.",
+        runs: "Your best runs of three words typed one after another without a mistake.",
+        groups: "Three letters in a row inside a word, by average wpm.",
+      }[view];
+      const empty = { words: "Words show up here once you have typed them cleanly at least twice.", runs: "Nothing here yet. Finish a test to set your first one.", groups: "Letter groups show up here once you have typed them a few times." }[view];
+      fill(block, el("h2", {}, "Fastest words and groups"), el("div.graphbar", {}, seg), el("p.note", {}, rows.length ? note : `${empty} Tests from before this update did not record it.`),
+        rows.length ? el("div.fastslow", {}, list(view === "runs" ? "Your records" : "Fastest", fast), slow.length ? list("Slowest", slow) : null) : null,
+        view === "words" && slow.length >= 5 ? el("div.actions", {}, el("button.btn", { onclick: () => {
+          Test.lesson = null;
+          go("test");
+          Test.again(toWords([1, 2, 3].flatMap(() => shuffle(slow.map((r) => r.text)))));
+        } }, "Practise the slowest")) : null);
+    };
+    draw();
+    return block;
   },
 
   keys() {
@@ -94,7 +129,7 @@ const Stats = {
       el("div.actions", {},
         b("Import Monkeytype CSV", () => pickFile(".csv,text/csv", async (text) => toast(await importCSV(text)))),
         b("Export CSV", () => download(`homerow-${day}.csv`, Store.toCSV(all), "text/csv")),
-        b("Save backup", () => download(`homerow-backup-${day}.json`, JSON.stringify({ homerow: 1, results: all, settings, keys: Store.load("keys", {}), pairs: Store.load("pairs", {}), sessions: Store.sessions.get(), course: Store.load("course", {}), dose: Store.load("dose", {}), sentences: Store.load("sentences", []), texts: Store.load("texts", []) }), "application/json")),
+        b("Save backup", () => download(`homerow-backup-${day}.json`, JSON.stringify({ homerow: 1, results: all, settings, keys: Store.load("keys", {}), pairs: Store.load("pairs", {}), speeds: Store.load("speeds", {}), sessions: Store.sessions.get(), course: Store.load("course", {}), dose: Store.load("dose", {}), sentences: Store.load("sentences", []), texts: Store.load("texts", []) }), "application/json")),
         b("Restore backup", () => pickFile(".json", restore)),
         b("Delete all results", async () => {
           if (!confirm(`Delete all ${all.length} results? This cannot be undone.`)) return;
@@ -121,7 +156,7 @@ async function restore(text) {
   if (b?.homerow !== 1 || !Array.isArray(b.results)) throw new Error("That file is not a Homerow backup.");
   if (!confirm(`Restore ${b.results.length} results and replace your settings, key data, lessons and texts?`)) return;
   await Store.results.put(b.results);
-  for (const k of ["keys", "pairs", "sessions", "course", "dose", "sentences", "texts"]) if (b[k]) Store.save(k, b[k]);
+  for (const k of ["keys", "pairs", "speeds", "sessions", "course", "dose", "sentences", "texts"]) if (b[k]) Store.save(k, b[k]);
   Object.assign(settings, b.settings);
   Store.saveSettings();
   applyLook();
