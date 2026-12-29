@@ -54,7 +54,7 @@ jobs:
         if: always()
         with: { name: windows-screenshot, path: windows.png }
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel # builds for both kinds of Mac; GitHub's Apple ones often have a long queue
     steps:
       - uses: actions/checkout@v4
       - run: mkdir dist && tools/package-mac.sh dist/Homerow-Typing-Mac.zip "$VERSION" && tools/package-mac.sh --test test-copy && tar -cf test-copy.tar test-copy
