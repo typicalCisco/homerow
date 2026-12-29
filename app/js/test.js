@@ -263,12 +263,14 @@ const Test = {
     const r = t.result(), lesson = this.lesson;
     this.endedAt = performance.now();
     const real = !t.failed && r.duration >= 1 && r.acc >= 40 && r.wpm > 0;
+    const before = Awards.look();
     let verdict = null, best = null, bestTime = null, isBest = false;
     const textBest = t.zen ? 0 : this.textBest();
     if (real) {
       if (plan.dose && !this.repeat) Dose.record(plan.dose);
       if (lesson) {
         verdict = Lessons.judge(lesson, t, r);
+        Awards.lessonToday();
         this.tried[plan.key] = Math.max(textBest, r.wpm);
       }
       else {
@@ -288,10 +290,10 @@ const Test = {
         } catch { toast("This result could not be saved. The disk may be full."); }
       }
     }
-    if (this.t === t) this.drawResult(r, { real, best, bestTime, isBest, textBest, plan, lesson, verdict });
+    if (this.t === t) this.drawResult(r, { real, best, bestTime, isBest, textBest, plan, lesson, verdict, won: newSteps(before, Awards.look()) });
   },
 
-  drawResult(r, { real, best, bestTime, isBest, textBest, plan, lesson, verdict }) {
+  drawResult(r, { real, best, bestTime, isBest, textBest, plan, lesson, verdict, won }) {
     const t = this.t, missed = t.zen ? [] : t.missedWords();
     const fact = (name, value, plain) => el("div", {}, el("dt", {}, name), el("dd" + (plain ? ".plain" : ""), {}, value));
     const passed = !!verdict?.passed;
@@ -305,7 +307,7 @@ const Test = {
     $("#typing").hidden = true;
     $("#result").hidden = false;
     if (plan.dose) this.drawConfig();
-    fill($("#result"), 
+    fill($("#result"), Awards.banner(won),
       el("div.resgrid", {},
         el("dl.big", {},
           el("div", {}, el("dt", {}, "wpm"), el("dd", {}, fixed(r.wpm))),

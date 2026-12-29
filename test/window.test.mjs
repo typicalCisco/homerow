@@ -114,6 +114,25 @@ try {
   assert.equal(await run("Test.t.words.length"), 36);
   await run("Test.lesson = null");
 
+  // Milestones: earlier results count quietly, a test that reaches a new one is celebrated once, and lessons count too.
+  const won = "[...document.querySelectorAll('#result .won b')].map((b) => b.textContent)";
+  const quick = (gap) => run(`{ const at = performance.now(); [...Test.t.words.map((w) => w.t + w.end).join('')].forEach((ch, i) => Test.key(ch, at + i * ${gap})); }`).then(() => sleep(400));
+  await run("Store.save('course', {}); Store.results.clear().then(() => Store.results.put(Array.from({ length: 9 }, (_, i) => ({ ...{ wpm: 65, raw: 65, acc: 97, consistency: 70, chars: [80, 0, 0, 0], duration: 15, restarts: 0, wasted: 0, mode: 'time', mode2: '15', language: 'english', difficulty: 'normal', source: 'homerow' }, id: 'm' + i, at: Date.now() - 1000 - i }))))");
+  await run("settings.words = 25; setMode('words')");
+  await quick(160); // 75 wpm
+  assert.deepEqual(await run(won), ["70 wpm", "10 tests"], "new milestones were not celebrated");
+  await run("Test.restart()");
+  await quick(160);
+  assert.deepEqual(await run(won), [], "a milestone was celebrated twice");
+  await run("{ const pass = { passed: true, run: 1 }; Store.save('course', { [LESSONS[0].id]: [pass, pass, pass, pass] }); } Lessons.start(LESSONS[0], 4)");
+  await run("Test.t.limitMs = 20000");
+  await quick(120);
+  assert.deepEqual(await run(won), ["1 lesson"], "a finished lesson was not celebrated");
+  await run("Test.lesson = null; go('milestones')");
+  assert.equal(await run("document.querySelectorAll('#milestones .block').length"), 5);
+  assert.deepEqual(await run("[...document.querySelectorAll('#milestones .earned')].map((u) => u.lastChild?.firstChild.textContent ?? '')"), ["70 wpm", "10 tests", "", "", "1 lesson"]);
+  await run("Test.lesson = null; Store.results.clear()");
+
   // A timed test keeps its time limit when repeated, and new text has no pace from an old one.
   await run("settings.time = 3; setMode('time'); Test.focus()");
   assert.equal(await run("Test.pace"), 0, "new text was paced as a repeat");

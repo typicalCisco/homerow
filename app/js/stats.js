@@ -130,7 +130,7 @@ const Stats = {
       el("div.actions", {},
         b("Import Monkeytype CSV", () => pickFile(".csv,text/csv", async (text) => toast(await importCSV(text)))),
         b("Export CSV", () => download(`homerow-${day}.csv`, Store.toCSV(all), "text/csv")),
-        b("Save backup", () => download(`homerow-backup-${day}.json`, JSON.stringify({ homerow: 1, results: all, settings, keys: Store.load("keys", {}), pairs: Store.load("pairs", {}), speeds: Store.load("speeds", {}), sessions: Store.sessions.get(), course: Store.load("course", {}), dose: Store.load("dose", {}), doses: Store.load("doses", null), sentences: Store.load("sentences", []), texts: Store.load("texts", []) }), "application/json")),
+        b("Save backup", () => download(`homerow-backup-${day}.json`, JSON.stringify({ homerow: 1, results: all, settings, keys: Store.load("keys", {}), pairs: Store.load("pairs", {}), speeds: Store.load("speeds", {}), sessions: Store.sessions.get(), course: Store.load("course", {}), lessonDays: Store.load("lessonDays", []), dose: Store.load("dose", {}), doses: Store.load("doses", null), sentences: Store.load("sentences", []), texts: Store.load("texts", []) }), "application/json")),
         b("Restore backup", () => pickFile(".json", restore)),
         b("Delete all results", async () => {
           if (!confirm(`Delete all ${all.length} results? This cannot be undone.`)) return;
@@ -157,7 +157,7 @@ async function restore(text) {
   if (b?.homerow !== 1 || !Array.isArray(b.results)) throw new Error("That file is not a Homerow backup.");
   if (!confirm(`Restore ${b.results.length} results and replace your settings, key data, lessons and texts?`)) return;
   await Store.results.put(b.results);
-  for (const k of ["keys", "pairs", "speeds", "sessions", "course", "dose", "sentences", "texts"]) if (b[k]) Store.save(k, b[k]);
+  for (const k of ["keys", "pairs", "speeds", "sessions", "course", "lessonDays", "dose", "sentences", "texts"]) if (b[k]) Store.save(k, b[k]);
   if (b.doses) Dose.keep(b.doses.list, b.doses.at);
   await Dose.start();
   Object.assign(settings, b.settings);

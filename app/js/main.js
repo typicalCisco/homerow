@@ -1,5 +1,5 @@
 // Wires the keyboard to the app and starts it.
-Object.assign(pages, { test: () => Test.restart(), lessons: () => Lessons.draw(), doses: () => Library.draw(), stats: () => Stats.draw(), settings: drawSettings });
+Object.assign(pages, { test: () => Test.restart(), lessons: () => Lessons.draw(), doses: () => Library.draw(), stats: () => Stats.draw(), milestones: () => Awards.draw(), settings: drawSettings });
 
 const input = $("#input");
 input.addEventListener("beforeinput", (e) => {

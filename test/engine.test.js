@@ -280,3 +280,24 @@ test("each second knows the words typed in it", () => {
   z.finish(1500);
   assert.deepEqual(z.result().series.map((s) => s.words), [["one", "two"], ["two"]]);
 });
+
+test("milestones", () => {
+  const { milestones, newSteps, dayOf } = require("../app/js/milestones.js"), noon = (d) => new Date(2026, 9, d, 12).getTime(); // October, when clocks change
+  const row = (d, wpm, extra = {}) => ({ at: noon(d), wpm, acc: 95, duration: 15, wasted: 0, mode: "time", ...extra });
+  const look = (rows, extra = {}) => milestones({ rows, isText: (r) => r.mode === "time", lessons: { done: 0, total: 19 }, now: noon(27), ...extra });
+  const done = (all, id) => all.find((g) => g.id === id).steps.filter((s) => s.done).map((s) => s.n);
+  const some = [row(24, 45), row(25, 61.2), row(26, 90, { acc: 89.9 }), row(26, 90, { duration: 4 }), row(26, 90, { mode: "alphabet" })];
+  assert.deepEqual(done(look(some), "speed"), [20, 30, 40, 50, 60]);
+  assert.equal(look(some)[0].steps[4].at, noon(25)); // the day it was reached, in any order
+  assert.equal(look([...some].reverse())[0].steps[4].at, noon(25));
+  assert.deepEqual(done(look(some), "streak"), [3]);
+  assert.equal(look(some)[2].value, 3); // yesterday still counts today
+  assert.deepEqual([look(some, { now: noon(28) })[2].value, look(some, { now: noon(28) })[2].longest], [0, 3]);
+  assert.deepEqual(done(look([row(24, 45), row(26, 45)]), "streak"), []);
+  assert.deepEqual(done(look([row(24, 45), row(26, 45)], { lessonDays: [dayOf(noon(25))] }), "streak"), [3]);
+  assert.deepEqual(done(look([row(1, 30, { duration: 3000, wasted: 600 })]), "time"), [1]);
+  assert.deepEqual(done(look([], { lessons: { done: 19, total: 19 } }), "lessons"), [1, 5, 10, 15, 19]);
+  const nine = Array.from({ length: 9 }, () => row(24, 45)), after = look([...nine, row(24, 70)]);
+  assert.deepEqual(newSteps(look(nine), after).map((s) => [s.label, s.next]), [["70 wpm", "80 wpm"], ["10 tests", "50 tests"]]);
+  assert.deepEqual(newSteps(after, after), []);
+});

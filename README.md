@@ -13,6 +13,7 @@ An offline typing app in the style of [Monkeytype](https://monkeytype.com), with
 - Your fastest and slowest words, three-word runs and letter groups
 - A second caret to race: your usual speed, or your best on that exact text when you repeat it
 - Drills and a lesson built from the keys you miss most
+- Milestones for speed, tests, days in a row, time and lessons, with a short celebration when you reach one
 - A daily dose: one short fact a day to type, and a page to reread the ones you have typed, with your speeds
 - A button that downloads new doses when you want them
 - Word lists in 22 languages, and your Monkeytype history if you import its CSV

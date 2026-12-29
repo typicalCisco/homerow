@@ -23,7 +23,7 @@ function commands() {
   const s = settings, list = [];
   const add = (name, run, on = false, theme = null) => list.push({ name, run, on, theme });
   for (const m of MODES) add(`mode: ${m}`, () => setMode(m), s.mode === m);
-  for (const p of ["test", "lessons", "doses", "stats", "settings"]) add(`go to ${p === "test" ? "typing" : p}`, () => { Test.lesson = null; go(p); });
+  for (const p of ["test", "lessons", "doses", "stats", "milestones", "settings"]) add(`go to ${p === "test" ? "typing" : p}`, () => { Test.lesson = null; go(p); });
   for (const k of ["punctuation", "numbers", "weakKeys"]) add(`${k === "weakKeys" ? "weak keys" : k}: ${s[k] ? "turn off" : "turn on"}`, () => setSetting(k, !s[k]));
   for (const x of Store.sessions.get().list) add(`session: ${x.name}`, () => useSession(x.id), x.id === Store.sessions.current().id);
   add("session: new", newSession);
