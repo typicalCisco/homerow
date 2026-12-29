@@ -5,7 +5,7 @@ import assert from "node:assert";
 
 export async function openMac(program) {
   const child = spawn(program, { stdio: ["pipe", "pipe", "inherit"] }), waiting = new Map();
-  const gone = new Promise((ok) => child.on("exit", ok));
+  const gone = new Promise((ok) => child.on("exit", (code, signal) => ok(signal ?? code)));
   gone.then((code) => { for (const ok of waiting.values()) ok({ error: `the app closed (${code})` }); });
   createInterface({ input: child.stdout }).on("line", (line) => {
     const m = JSON.parse(line);

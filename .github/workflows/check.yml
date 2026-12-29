@@ -84,7 +84,11 @@ jobs:
         run: |
           node test/window.test.mjs mac-typing.png --mac "test-copy/Homerow Typing.app/Contents/MacOS/Homerow Typing"
           node test/mac.test.mjs "test-copy/Homerow Typing.app/Contents/MacOS/Homerow Typing"
+      - name: Show why the app closed, if it did
+        if: failure()
+        run: sleep 5; head -c 9000 ~/Library/Logs/DiagnosticReports/Homerow*.ips
       - name: Open the real download and type in it
+        if: always()
         run: test/mac-download.sh dist/Homerow-Typing-Mac.zip
       - uses: actions/upload-artifact@v4
         if: always()

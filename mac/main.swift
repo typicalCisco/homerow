@@ -59,6 +59,9 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
         window.makeKeyAndOrderFront(nil)
         web.load(URLRequest(url: App.home))
         NSApp.activate(ignoringOtherApps: true)
+        #if TESTING
+        Bridge.start(self)
+        #endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
@@ -157,7 +160,4 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 let app = App()
 NSApplication.shared.setActivationPolicy(.regular)
 NSApp.delegate = app
-#if TESTING
-Bridge.start(app)
-#endif
 NSApp.run()
