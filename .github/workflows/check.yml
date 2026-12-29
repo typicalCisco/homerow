@@ -86,10 +86,13 @@ jobs:
           node test/mac.test.mjs "test-copy/Homerow Typing.app/Contents/MacOS/Homerow Typing"
       - name: Show why the app closed, if it did
         if: failure()
-        run: sleep 5; head -c 9000 ~/Library/Logs/DiagnosticReports/Homerow*.ips
+        run: sleep 5; head -c 9000 ~/Library/Logs/DiagnosticReports/Homerow*.ips || true
       - name: Open the real download and type in it
         if: always()
         run: test/mac-download.sh dist/Homerow-Typing-Mac.zip
+      - name: TEMP pictures
+        if: always()
+        run: screencapture -x now.png; for f in *.png; do sips -Z 1100 -s format jpeg "$f" --out /tmp/p.jpg >/dev/null; echo "PIC $f $(base64 -i /tmp/p.jpg | tr -d '\n')"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "mac-screenshots-${{ matrix.os }}", path: "*.png" }

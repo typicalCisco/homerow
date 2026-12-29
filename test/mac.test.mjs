@@ -5,11 +5,14 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert";
+import { execFileSync } from "node:child_process";
 import { openMac } from "./mac-driver.mjs";
 
 const { child, run, send, tell } = await openMac(process.argv[2]);
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const until = async (what, check) => { for (let i = 0; i < 60; i++) { const x = await check().catch(() => null); if (x) return x; await sleep(250); } assert.fail(`waited too long for ${what}`); };
+// macOS draws the open and save panels outside the app, so their keys must come from the system.
+const system = (...keys) => execFileSync("osascript", ["-e", ["tell application \"System Events\"", ...keys, "end tell"].join("\n")], { stdio: "inherit", timeout: 40000 });
 let code = 1;
 try {
   await until("the app", () => run("typeof Test === 'object' && !!Test.t"));
@@ -46,8 +49,8 @@ try {
   await button("Save backup");
   await sheet("panel");
   await tell("folder", folder);
-  await sleep(1000);
-  await tell("ok");
+  await sleep(1500);
+  system("key code 36");
   const [name] = await until("the backup file", async () => { const all = readdirSync(folder); return all.length && all; });
   assert.match(name, /^homerow-backup-.*\.json$/);
   const backup = JSON.parse(readFileSync(join(folder, name), "utf8"));
@@ -67,9 +70,8 @@ try {
 
   await button("Restore backup");
   await sheet("panel");
-  await tell("folder", join(folder, name));
   await sleep(1500);
-  await tell("ok");
+  system('keystroke "g" using {command down, shift down}', "delay 2", `keystroke ${JSON.stringify(join(folder, name))}`, "delay 2", "key code 36", "delay 2", "key code 36");
   await sheet("Restore");
   await tell("click", "OK");
   await until("the results to return", () => run(`Store.results.rows.length === ${backup.results.length}`));

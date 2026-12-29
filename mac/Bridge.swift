@@ -38,7 +38,6 @@ enum Bridge {
         case "sheet": // what is asked: "panel" for open or save, or an alert's text
             done(app.panel != nil ? "panel" : app.window.attachedSheet.map { words($0.contentView!) }, nil)
         case "folder": app.panel?.directoryURL = URL(fileURLWithPath: text); done(nil, nil)
-        case "ok": app.panel?.ok(nil); done(nil, nil)
         case "click": button(app.window.attachedSheet!.contentView!, text)!.performClick(nil); done(nil, nil)
         default: done(nil, "unknown command \(what)")
         }

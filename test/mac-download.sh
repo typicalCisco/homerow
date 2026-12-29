@@ -9,7 +9,7 @@ app="$tmp/Homerow Typing/Homerow Typing.app"
 test -f "$tmp/Homerow Typing/READ ME FIRST.txt"
 codesign --verify --deep --strict "$app"
 lipo "$app/Contents/MacOS/Homerow Typing" -verify_arch arm64 x86_64
-if grep -q Bridge "$app/Contents/MacOS/Homerow Typing"; then echo "The test controls are in the download."; exit 1; fi
+if grep -q "unknown command" "$app/Contents/MacOS/Homerow Typing"; then echo "The test controls are in the download."; exit 1; fi
 if grep -rq "window.HISTORY=" "$app/Contents/Resources/app/data"; then echo "Typing history is in the download."; exit 1; fi
 open "$app"
 sleep 8
