@@ -204,9 +204,17 @@
           raw: (keys.length * 12) / span,
           wpm: this.snaps[s] ?? this.speed(this.endMs).wpm,
           errors: keys.filter((k) => !k.ok).length,
+          words: this.#wordsAt(keys, (s + span) * 1000),
         });
       }
       return out;
+    }
+
+    /** The words these keys were typed in, in order. In a pause, the word that was waiting to be typed. */
+    #wordsAt(keys, endMs) {
+      const letters = keys.filter((k) => !(k.ok && /\s/.test(k.got))), next = this.log.find((k) => k.ms >= endMs) ?? this.log.at(-1);
+      const from = letters.length ? letters : keys.length ? keys : next ? [next] : [];
+      return [...new Set(from.map((k) => k.w))].map((w) => this.words[w]?.t).filter(Boolean);
     }
 
     missedWords() {

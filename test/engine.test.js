@@ -268,3 +268,15 @@ test("a repeated text is recognised, with its time limit", () => {
   assert.notEqual(textKey(words("one two three"), 15000), textKey(words("one two three"), 30000));
   assert.equal(new Set(Array.from({ length: 5000 }, (_, i) => textKey(words(`word ${i}`)))).size, 5000);
 });
+
+test("each second knows the words typed in it", () => {
+  const t = make("hello great people");
+  feed(t, "hello gr", 100, 0); // the space at 500 ms belongs to neither word
+  feed(t, "eat ", 100, 3000); // after a pause
+  feed(t, "people", 100, 4000);
+  assert.deepEqual(t.result().series.map((s) => s.words), [["hello", "great"], ["great"], ["great"], ["great"], ["people"]]);
+  const z = new TypingTest({ words: [], zen: true });
+  feed(z, "one two", 200);
+  z.finish(1500);
+  assert.deepEqual(z.result().series.map((s) => s.words), [["one", "two"], ["two"]]);
+});

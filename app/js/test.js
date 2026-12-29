@@ -314,7 +314,7 @@ const Test = {
           lines: [{ name: "speed in that second", color: "var(--sub)", values: s.map((p) => p.raw) },
             { name: "wpm so far", color: "var(--main)", width: 3, values: s.map((p) => p.wpm) }],
           labels: s.map((p) => fixed(p.t, p.t % 1 ? 1 : 0)), marks: s.flatMap((p, i) => (p.errors ? [i] : [])),
-          tip: (i) => `second ${fixed(s[i].t, s[i].t % 1 ? 1 : 0)}\nwpm ${fixed(s[i].wpm)}\nin that second ${fixed(s[i].raw)}\nmistakes ${s[i].errors}`,
+          tip: (i) => `${s[i].words.length ? shorten(s[i].words.join(" ")) + "\n" : ""}wpm ${fixed(s[i].wpm)}\nin that second ${fixed(s[i].raw)}\nmistakes ${s[i].errors}`,
         }) : el("div")),
       el("dl.facts", {},
         fact("test", `${plan.info.mode} ${plan.info.mode2}`, true),
@@ -391,6 +391,7 @@ const sameTest = (a, b) => ["mode", "mode2", "punctuation", "numbers"].every((k)
   a.language === b.language && !!a.weak === !!b.weak && (a.difficulty ?? "normal") === (b.difficulty ?? "normal");
 
 /** Ordinary text, so its speed can be compared: not alphabet runs, zen or repeated practice. */
+const shorten = (s, n = 60) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 const isText = (r) => ["time", "words", "quote", "sentences", "daily"].includes(r.mode);
 /** Tests whose words count towards your fastest: repeated texts, lessons and the alphabet do not. */
 const timesWords = (r) => isText(r) || ["custom", "drill", "code"].includes(r.mode);
