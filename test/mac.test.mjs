@@ -41,9 +41,9 @@ try {
   await until("the theme to change", () => run("settings.theme.startsWith('nord')"));
 
   // Save backup asks where to put the file; Restore backup asks for one, then asks to be sure.
-  const folder = mkdtempSync("/private/tmp/homerow-"), button = async (label) => {
+  const folder = mkdtempSync("/private/tmp/homerow-"), button = async (label, click = "b?.click()") => {
     await run("go('stats')"); // draws itself a moment later
-    await until(label, () => run(`(() => { const b = [...document.querySelectorAll('#stats button')].find((b) => b.textContent === '${label}'); b?.click(); return !!b; })()`));
+    await until(label, () => run(`(() => { const b = [...document.querySelectorAll('#stats button')].find((b) => b.textContent === '${label}'); ${click}; return !!b; })()`));
   };
   const sheet = (want) => until(want, async () => { const s = await tell("sheet"); return s?.includes(want) && s; });
   await button("Save backup");
@@ -57,12 +57,12 @@ try {
   console.log("Backup saved:", name);
 
   // Deleting asks first, and Cancel keeps everything.
-  await button("Delete all results");
+  await button("Delete all results", "setTimeout(() => b?.click())"); // the page stands still until the question is answered
   await sheet("Delete all");
   await tell("click", "Cancel");
   await sleep(500);
   assert.equal(await run("Store.results.rows.length"), backup.results.length, "Cancel deleted the results");
-  await button("Delete all results");
+  await button("Delete all results", "setTimeout(() => b?.click())"); // the page stands still until the question is answered
   await sheet("Delete all");
   await tell("click", "OK");
   await until("the results to go", () => run("Store.results.rows.length === 0"));
