@@ -38,7 +38,10 @@ try {
   await until("the theme to change", () => run("settings.theme.startsWith('nord')"));
 
   // Save backup asks where to put the file; Restore backup asks for one, then asks to be sure.
-  const folder = mkdtempSync(join(tmpdir(), "homerow-")), button = (label) => run(`(go('stats'), [...document.querySelectorAll('#stats button')].find((b) => b.textContent === '${label}').click())`);
+  const folder = mkdtempSync(join(tmpdir(), "homerow-")), button = async (label) => {
+    await run("go('stats')"); // draws itself a moment later
+    await until(label, () => run(`(() => { const b = [...document.querySelectorAll('#stats button')].find((b) => b.textContent === '${label}'); b?.click(); return !!b; })()`));
+  };
   const sheet = (want) => until(want, async () => { const s = await tell("sheet"); return s?.includes(want) && s; });
   await button("Save backup");
   await sheet("panel");
