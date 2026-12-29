@@ -2,7 +2,6 @@
 // test/window.test.mjs, on the same test copy, because it looks for the results that one left.
 // usage: node test/mac.test.mjs PROGRAM
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert";
 import { execFileSync } from "node:child_process";
@@ -13,6 +12,7 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const until = async (what, check) => { for (let i = 0; i < 60; i++) { const x = await check().catch(() => null); if (x) return x; await sleep(250); } assert.fail(`waited too long for ${what}`); };
 // macOS draws the open and save panels outside the app, so their keys must come from the system.
 const system = (...keys) => execFileSync("osascript", ["-e", ["tell application \"System Events\"", "set frontmost of process \"Homerow Typing\" to true", "delay 1", ...keys, "end tell"].join("\n")], { stdio: "inherit", timeout: 40000 });
+const goTo = (path) => ['keystroke "g" using {command down, shift down}', "delay 2", `keystroke ${JSON.stringify(path)}`, "delay 2", "key code 36", "delay 2"]; // Go to Folder
 let code = 1;
 try {
   await until("the app", () => run("typeof Test === 'object' && !!Test.t"));
@@ -41,16 +41,15 @@ try {
   await until("the theme to change", () => run("settings.theme.startsWith('nord')"));
 
   // Save backup asks where to put the file; Restore backup asks for one, then asks to be sure.
-  const folder = mkdtempSync(join(tmpdir(), "homerow-")), button = async (label) => {
+  const folder = mkdtempSync("/private/tmp/homerow-"), button = async (label) => {
     await run("go('stats')"); // draws itself a moment later
     await until(label, () => run(`(() => { const b = [...document.querySelectorAll('#stats button')].find((b) => b.textContent === '${label}'); b?.click(); return !!b; })()`));
   };
   const sheet = (want) => until(want, async () => { const s = await tell("sheet"); return s?.includes(want) && s; });
   await button("Save backup");
   await sheet("panel");
-  await tell("folder", folder);
   await sleep(1500);
-  system("key code 36");
+  system(...goTo(folder), "key code 36");
   const [name] = await until("the backup file", async () => { const all = readdirSync(folder); return all.length && all; });
   assert.match(name, /^homerow-backup-.*\.json$/);
   const backup = JSON.parse(readFileSync(join(folder, name), "utf8"));
@@ -71,7 +70,7 @@ try {
   await button("Restore backup");
   await sheet("panel");
   await sleep(1500);
-  system('keystroke "g" using {command down, shift down}', "delay 2", `keystroke ${JSON.stringify(join(folder, name))}`, "delay 2", "key code 36", "delay 2", "key code 36");
+  system(...goTo(join(folder, name)), "key code 36");
   await sheet("Restore");
   await tell("click", "OK");
   await until("the results to return", () => run(`Store.results.rows.length === ${backup.results.length}`));

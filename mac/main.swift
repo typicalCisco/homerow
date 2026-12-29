@@ -24,6 +24,13 @@ final class Files: NSObject, WKURLSchemeHandler {
 }
 
 final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate {
+    /// Scroll bars follow the window, which is dark or light to match the theme. Menus get a plain arrow in place of the system's glossy button.
+    static let look = """
+        :root { color-scheme: light dark; }
+        select { appearance: none; padding-right: 26px !important; background-repeat: no-repeat !important; background-size: 5px 5px !important;
+          background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%) !important;
+          background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55% !important; }
+        """
     static let home = URL(string: "homerow://app/index.html")!
     var window: NSWindow!, web: WKWebView!
     var panel: NSSavePanel? // the open or save panel on screen, if any
@@ -42,8 +49,8 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 
         let setup = WKWebViewConfiguration()
         setup.setURLSchemeHandler(Files(), forURLScheme: "homerow")
-        // Scroll bars follow the window, which is dark or light to match the theme (see below).
-        setup.userContentController.addUserScript(WKUserScript(source: "document.documentElement.style.colorScheme = 'light dark'", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        setup.userContentController.addUserScript(WKUserScript(source: "document.documentElement.append(Object.assign(document.createElement('style'), { textContent: `\(App.look)` }))",
+                                                               injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: 1180, height: 800), configuration: setup)
         web.uiDelegate = self
         web.navigationDelegate = self
