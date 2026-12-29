@@ -62,11 +62,11 @@ try {
   console.log("Backup saved:", name);
 
   // Deleting asks first, and Cancel keeps everything.
-  await button("Delete all results", "setTimeout(() => b?.click())"); // the page stands still until the question is answered
+  await button("Delete all results", "setTimeout(() => b?.click(), 500)"); // later, because an open question stops the page from answering this call
   await reply("Delete all", "Cancel");
   await sleep(500);
   assert.equal(await run("Store.results.rows.length"), backup.results.length, "Cancel deleted the results");
-  await button("Delete all results", "setTimeout(() => b?.click())"); // the page stands still until the question is answered
+  await button("Delete all results", "setTimeout(() => b?.click(), 500)"); // later, because an open question stops the page from answering this call
   await reply("Delete all", "OK");
   await until("the results to go", () => run("Store.results.rows.length === 0"));
 
