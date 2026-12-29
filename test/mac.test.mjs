@@ -46,6 +46,11 @@ try {
     await until(label, () => run(`(() => { const b = [...document.querySelectorAll('#stats button')].find((b) => b.textContent === '${label}'); ${click}; return !!b; })()`));
   };
   const sheet = (want) => until(want, async () => { const s = await tell("sheet"); return s?.includes(want) && s; });
+  /** Click a button in a question. One that is still sliding in may ignore the click, so repeat until it has gone. */
+  const reply = async (question, label) => {
+    await sheet(question);
+    await until(label, async () => { await sleep(700); await tell("click", label); await sleep(700); return !(await tell("sheet")); });
+  };
   await button("Save backup");
   await sheet("panel");
   await sleep(1500);
@@ -58,21 +63,18 @@ try {
 
   // Deleting asks first, and Cancel keeps everything.
   await button("Delete all results", "setTimeout(() => b?.click())"); // the page stands still until the question is answered
-  await sheet("Delete all");
-  await tell("click", "Cancel");
+  await reply("Delete all", "Cancel");
   await sleep(500);
   assert.equal(await run("Store.results.rows.length"), backup.results.length, "Cancel deleted the results");
   await button("Delete all results", "setTimeout(() => b?.click())"); // the page stands still until the question is answered
-  await sheet("Delete all");
-  await tell("click", "OK");
+  await reply("Delete all", "OK");
   await until("the results to go", () => run("Store.results.rows.length === 0"));
 
   await button("Restore backup");
   await sheet("panel");
   await sleep(1500);
   system(...goTo(join(folder, name)), "key code 36");
-  await sheet("Restore");
-  await tell("click", "OK");
+  await reply("Restore", "OK");
   await until("the results to return", () => run(`Store.results.rows.length === ${backup.results.length}`));
 
   // The one real download, which must get past the web engine's own rules for app pages.

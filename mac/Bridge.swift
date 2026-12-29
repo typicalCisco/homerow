@@ -37,7 +37,7 @@ enum Bridge {
             }
         case "sheet": // what is asked: "panel" for open or save, or an alert's text
             done(app.panel != nil ? "panel" : app.window.attachedSheet.map { words($0.contentView!) }, nil)
-        case "click": button(app.window.attachedSheet!.contentView!, text)!.performClick(nil); done(nil, nil)
+        case "click": app.window.attachedSheet.flatMap { button($0.contentView!, text) }?.performClick(nil); done(nil, nil)
         default: done(nil, "unknown command \(what)")
         }
     }
