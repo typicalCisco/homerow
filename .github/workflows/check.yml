@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15-intel] # an Apple Mac and an Intel Mac
+        os: [macos-15, macos-15-intel] # an Apple Mac and an Intel Mac; GitHub kept running out of macos-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
