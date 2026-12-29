@@ -22,7 +22,7 @@ tell application "System Events"
     delay 1
     key code 53
     delay 1
-    keystroke "theme: "
+    keystroke "theme: serika light"
     delay 1
   end tell
 end tell

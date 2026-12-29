@@ -12,7 +12,7 @@ const { child, run, send, tell } = await openMac(process.argv[2]);
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const until = async (what, check) => { for (let i = 0; i < 60; i++) { const x = await check().catch(() => null); if (x) return x; await sleep(250); } assert.fail(`waited too long for ${what}`); };
 // macOS draws the open and save panels outside the app, so their keys must come from the system.
-const system = (...keys) => execFileSync("osascript", ["-e", ["tell application \"System Events\"", ...keys, "end tell"].join("\n")], { stdio: "inherit", timeout: 40000 });
+const system = (...keys) => execFileSync("osascript", ["-e", ["tell application \"System Events\"", "set frontmost of process \"Homerow Typing\" to true", "delay 1", ...keys, "end tell"].join("\n")], { stdio: "inherit", timeout: 40000 });
 let code = 1;
 try {
   await until("the app", () => run("typeof Test === 'object' && !!Test.t"));
@@ -85,6 +85,6 @@ try {
   await send("Browser.close");
   console.log("The Mac app works.");
   code = 0;
-} catch (err) { console.error(err); }
+} catch (err) { console.error(err); execFileSync("screencapture", ["-x", "mac-failed.png"]); }
 child.kill();
 process.exit(code);

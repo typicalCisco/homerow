@@ -27,6 +27,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     static let home = URL(string: "homerow://app/index.html")!
     var window: NSWindow!, web: WKWebView!
     var panel: NSSavePanel? // the open or save panel on screen, if any
+    private var pageColor: NSKeyValueObservation?
     private var saved: [WKDownload: (file: URL, name: String)] = [:]
 
     func applicationDidFinishLaunching(_ note: Notification) {
@@ -41,6 +42,8 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 
         let setup = WKWebViewConfiguration()
         setup.setURLSchemeHandler(Files(), forURLScheme: "homerow")
+        // Scroll bars follow the window, which is dark or light to match the theme (see below).
+        setup.userContentController.addUserScript(WKUserScript(source: "document.documentElement.style.colorScheme = 'light dark'", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: 1180, height: 800), configuration: setup)
         web.uiDelegate = self
         web.navigationDelegate = self
@@ -54,6 +57,14 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
         web.autoresizingMask = [.width, .height]
         window.contentMinSize = NSSize(width: 480, height: 400)
         window.isReleasedWhenClosed = false
+        window.titlebarAppearsTransparent = true
+        window.appearance = NSAppearance(named: .darkAqua)
+        pageColor = web.observe(\.underPageBackgroundColor) { [unowned self] web, _ in // the theme's background
+            guard !web.isHidden, let color = web.underPageBackgroundColor.usingColorSpace(.sRGB) else { return }
+            let light = 0.3 * color.redComponent + 0.6 * color.greenComponent + 0.1 * color.blueComponent > 0.5
+            window.backgroundColor = color
+            window.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
+        }
         window.center()
         window.setFrameAutosaveName("main")
         window.makeKeyAndOrderFront(nil)
