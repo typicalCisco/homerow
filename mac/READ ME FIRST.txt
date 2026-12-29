@@ -1,0 +1,44 @@
+HOMEROW TYPING FOR MAC
+An offline typing app in the style of Monkeytype. Made by Cisc.
+The code, lessons, practice sentences and daily doses were written by
+Claude, an AI by Anthropic, to Cisc's ideas.
+https://github.com/typicalCisco/homerow
+
+INSTALL
+1. Drag "Homerow Typing" into your Applications folder and open it.
+2. Your Mac will say that it could not check the app, because it does
+   not come from a developer registered with Apple. Click "Done".
+   Do not click "Move to Trash".
+3. Open the Apple menu > System Settings > Privacy & Security. Scroll
+   down to Security, where it mentions Homerow Typing, and click
+   "Open Anyway". The button is there for about an hour after step 1.
+4. Confirm, and enter your Mac password if it asks.
+You only do this once for each version you download.
+
+If you would rather not, the same app runs in your browser:
+https://typicalcisco.github.io/homerow/
+
+It needs macOS 13.3 or later, on an Apple or Intel Mac.
+
+USING IT
+Tab restarts a test. Esc opens the list of commands.
+To bring in your Monkeytype history, export the CSV from your
+Monkeytype account page and import it on the Stats page.
+Your results stay on this computer. Stats > Save backup copies them.
+
+UPDATE
+Quit the app, then drag the new version into Applications and choose
+"Replace". Your results are kept.
+
+REMOVE
+Drag "Homerow Typing" from Applications to the Trash. Your results stay
+in the Library folder of your home folder, in
+WebKit/io.github.typicalcisco.homerow-typing. Delete that to erase them.
+
+LICENCE
+Copyright (C) 2026 Cisc. GPL-3.0: you may use, change and share it under
+the same licence. The source code is at the address above.
+Word lists and quotes are from Monkeytype, GPL-3.0:
+https://github.com/monkeytypegame/monkeytype
+Roboto Mono and Lexend Deca are under the SIL Open Font License 1.1.
+Not affiliated with Monkeytype or with the other Mac app called Homerow.

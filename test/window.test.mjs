@@ -1,38 +1,45 @@
 // Opens the installed app in a real browser window, types a test, and checks that a result appears.
 // usage: node test/window.test.mjs SCREENSHOT.png BROWSER [ARGS...]
+//        node test/window.test.mjs SCREENSHOT.png --mac PROGRAM   (the copy from tools/package-mac.sh --test)
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import assert from "node:assert";
+import { openMac } from "./mac-driver.mjs";
 
 const [shot, browser, ...args] = process.argv.slice(2), port = 9333;
-const child = spawn(browser, [...args, `--remote-debugging-port=${port}`], { stdio: "ignore" });
+const mac = browser === "--mac" ? await openMac(args[0]) : null;
+const child = mac?.child ?? spawn(browser, [...args, `--remote-debugging-port=${port}`], { stdio: "ignore" });
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 let code = 1;
 try {
-  let page;
-  for (let i = 0; i < 60 && !page; i++) {
-    await sleep(500);
-    page = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((all) => all.find((p) => p.type === "page" && p.url.endsWith("/app/index.html"))).catch(() => null);
-  }
-  assert(page, "the app window did not open");
-  const ws = new WebSocket(page.webSocketDebuggerUrl), waiting = new Map();
-  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
-  let id = 0;
   let online = null; // what the doses address answers: null for no internet, or [status, body]
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data), { requestId } = m.params ?? {};
-    if (m.method === "Fetch.requestPaused") return online
-      ? send("Fetch.fulfillRequest", { requestId, responseCode: online[0], responseHeaders: [{ name: "Access-Control-Allow-Origin", value: "*" }], body: Buffer.from(online[1]).toString("base64") })
-      : send("Fetch.failRequest", { requestId, errorReason: "InternetDisconnected" });
-    waiting.get(m.id)?.(m);
-    waiting.delete(m.id);
-  };
-  const send = (method, params = {}) => new Promise((ok) => { waiting.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
-  const run = async (expression) => {
-    const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-    assert(!result.exceptionDetails, JSON.stringify(result.exceptionDetails));
-    return result.result.value;
-  };
+  const { send, run } = mac ?? await browserPage();
+  async function browserPage() {
+    let page;
+    for (let i = 0; i < 60 && !page; i++) {
+      await sleep(500);
+      page = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((all) => all.find((p) => p.type === "page" && p.url.endsWith("/app/index.html"))).catch(() => null);
+    }
+    assert(page, "the app window did not open");
+    const ws = new WebSocket(page.webSocketDebuggerUrl), waiting = new Map();
+    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+    let id = 0;
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data), { requestId } = m.params ?? {};
+      if (m.method === "Fetch.requestPaused") return online
+        ? send("Fetch.fulfillRequest", { requestId, responseCode: online[0], responseHeaders: [{ name: "Access-Control-Allow-Origin", value: "*" }], body: Buffer.from(online[1]).toString("base64") })
+        : send("Fetch.failRequest", { requestId, errorReason: "InternetDisconnected" });
+      waiting.get(m.id)?.(m);
+      waiting.delete(m.id);
+    };
+    const send = (method, params = {}) => new Promise((ok) => { waiting.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
+    const run = async (expression) => {
+      const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+      assert(!result.exceptionDetails, JSON.stringify(result.exceptionDetails));
+      return result.result.value;
+    };
+    return { send, run };
+  }
   for (let i = 0; i < 40 && !(await run("typeof Test === 'object' && !!Test.t && document.fonts.check(\"32px 'Roboto Mono'\")")); i++) await sleep(250);
 
   assert.equal(await run("Store.results.rows.length"), 0, "a new install must start with no results");
@@ -171,7 +178,7 @@ try {
 
   // New doses: nothing changes when offline or when the file is missing or wrong, and good ones are kept.
   await send("Fetch.enable", { patterns: [{ urlPattern: "https://raw.githubusercontent.com/*" }] });
-  const get = async (answer) => { online = answer; await run("Library.update()"); return run("document.querySelector('.getdoses p').textContent"); };
+  const get = async (answer) => { online = answer; await mac?.online(answer); await run("Library.update()"); return run("document.querySelector('.getdoses p').textContent"); };
   const had = await run("DOSES.length"), ice = { id: "ice-floats", topic: "science", title: "Ice floats", text: "Corrected." };
   assert.match(await get(null), /^Could not reach/);
   assert.match(await get([404, "404: Not Found"]), /^No doses have been published/);
