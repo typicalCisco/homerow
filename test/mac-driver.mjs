@@ -13,7 +13,7 @@ export async function openMac(program) {
     waiting.delete(m.id);
   });
   let id = 0;
-  const ask = (what, text) => new Promise((ok) => { waiting.set(++id, ok); setTimeout(() => ok({ error: `no answer to ${what} ${text}` }), 30000).unref(); child.stdin.write(JSON.stringify({ id, do: what, text }) + "\n"); });
+  const ask = (what, text) => new Promise((ok) => { waiting.set(++id, ok); setTimeout(() => ok({ error: `no answer to ${what} ${text}` }), 20000).unref(); child.stdin.write(JSON.stringify({ id, do: what, text }) + "\n"); });
   const tell = async (what, text) => { const { value, error } = await ask(what, text); assert(!error, error); return value; };
 
   /** Like typing into the browser's console: gives back the value of an expression, or runs statements. */

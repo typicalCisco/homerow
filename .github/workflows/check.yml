@@ -81,6 +81,7 @@ jobs:
         with: { name: mac-download, path: dist }
       - run: sw_vers && uname -m && tar -xf test-copy.tar
       - name: Type a test in the test copy, then reopen it
+        timeout-minutes: 6
         run: |
           node test/window.test.mjs mac-typing.png --mac "test-copy/Homerow Typing.app/Contents/MacOS/Homerow Typing"
           node test/mac.test.mjs "test-copy/Homerow Typing.app/Contents/MacOS/Homerow Typing"

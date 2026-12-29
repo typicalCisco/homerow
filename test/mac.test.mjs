@@ -9,7 +9,7 @@ import { openMac } from "./mac-driver.mjs";
 
 const { child, run, send, tell } = await openMac(process.argv[2]);
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const until = async (what, check) => { for (let i = 0; i < 60; i++) { const x = await check().catch(() => null); if (x) return x; await sleep(250); } assert.fail(`waited too long for ${what}`); };
+const until = async (what, check) => { console.log("-", what); for (const end = Date.now() + 15000; Date.now() < end;) { const x = await check().catch(() => null); if (x) return x; await sleep(250); } assert.fail(`waited too long for ${what}`); };
 // macOS draws the open and save panels outside the app, so their keys must come from the system.
 const system = (...keys) => execFileSync("osascript", ["-e", ["tell application \"System Events\"", "set frontmost of process \"Homerow Typing\" to true", "delay 1", ...keys, "end tell"].join("\n")], { stdio: "inherit", timeout: 40000 });
 const goTo = (path) => ['keystroke "g" using {command down, shift down}', "delay 2", `keystroke ${JSON.stringify(path)}`, "delay 2", "key code 36", "delay 2"]; // Go to Folder
