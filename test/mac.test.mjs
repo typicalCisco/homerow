@@ -1,0 +1,85 @@
+// What only the Mac app does itself: keeping results, menus and panels, plain punctuation. Run it after
+// test/window.test.mjs, on the same test copy, because it looks for the results that one left.
+// usage: node test/mac.test.mjs PROGRAM
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import assert from "node:assert";
+import { openMac } from "./mac-driver.mjs";
+
+const { child, run, send, tell } = await openMac(process.argv[2]);
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const until = async (what, check) => { for (let i = 0; i < 60; i++) { const x = await check().catch(() => null); if (x) return x; await sleep(250); } assert.fail(`waited too long for ${what}`); };
+let code = 1;
+try {
+  await until("the app", () => run("typeof Test === 'object' && !!Test.t"));
+  assert((await run("Store.results.rows.length")) > 0, "results were lost on reopening");
+  assert.equal(await run("DOSES.at(-1).id"), "a-new-one", "downloaded doses were lost on reopening");
+  assert(await run("document.fonts.check(\"32px 'Roboto Mono'\")"));
+
+  // Quotes, dashes and full stops arrive exactly as typed. macOS likes to replace them.
+  const plain = `"don't" -- wait... (it's) teh i'm`;
+  await run(`(Test.lesson = null, Test.again(parseText(${JSON.stringify(plain)})))`);
+  await sleep(300);
+  for (const ch of plain) { await tell("key", ch); await sleep(90); }
+  await sleep(500);
+  assert.deepEqual(await run("[Test.t.done, Store.results.rows[0].acc]"), [true, 100], "some keys were changed on the way in");
+
+  // Tab restarts, Esc opens the commands, Enter runs one.
+  await run("setMode('words')");
+  await tell("key", "x");
+  await until("typing to start", () => run("!!Test.started"));
+  await tell("key", "\t");
+  await until("Tab to restart", () => run("!Test.started"));
+  await tell("key", "\u001b");
+  await until("the command list", () => run("document.querySelector('#palette').open"));
+  for (const ch of "theme: nord") { await tell("key", ch); await sleep(30); }
+  await tell("key", "\r");
+  await until("the theme to change", () => run("settings.theme.startsWith('nord')"));
+
+  // Save backup asks where to put the file; Restore backup asks for one, then asks to be sure.
+  const folder = mkdtempSync(join(tmpdir(), "homerow-")), button = (label) => run(`(go('stats'), [...document.querySelectorAll('#stats button')].find((b) => b.textContent === '${label}').click())`);
+  const sheet = (want) => until(want, async () => { const s = await tell("sheet"); return s?.includes(want) && s; });
+  await button("Save backup");
+  await sheet("panel");
+  await tell("folder", folder);
+  await sleep(1000);
+  await tell("ok");
+  const [name] = await until("the backup file", async () => { const all = readdirSync(folder); return all.length && all; });
+  assert.match(name, /^homerow-backup-.*\.json$/);
+  const backup = JSON.parse(readFileSync(join(folder, name), "utf8"));
+  assert.equal(backup.results.length, await run("Store.results.rows.length"));
+  console.log("Backup saved:", name);
+
+  // Deleting asks first, and Cancel keeps everything.
+  await button("Delete all results");
+  await sheet("Delete all");
+  await tell("click", "Cancel");
+  await sleep(500);
+  assert.equal(await run("Store.results.rows.length"), backup.results.length, "Cancel deleted the results");
+  await button("Delete all results");
+  await sheet("Delete all");
+  await tell("click", "OK");
+  await until("the results to go", () => run("Store.results.rows.length === 0"));
+
+  await button("Restore backup");
+  await sheet("panel");
+  await tell("folder", join(folder, name));
+  await sleep(1500);
+  await tell("ok");
+  await sheet("Restore");
+  await tell("click", "OK");
+  await until("the results to return", () => run(`Store.results.rows.length === ${backup.results.length}`));
+
+  // The one real download, which must get past the web engine's own rules for app pages.
+  assert.match(await run("Dose.update()"), /every dose|added|corrected/);
+
+  await run("go('stats')");
+  await sleep(500);
+  writeFileSync("mac-stats.png", Buffer.from(await tell("shot"), "base64"));
+  await send("Browser.close");
+  console.log("The Mac app works.");
+  code = 0;
+} catch (err) { console.error(err); }
+child.kill();
+process.exit(code);

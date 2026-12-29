@@ -29,6 +29,19 @@ Everything you type stays on your computer. There is no account, and it works wi
 
 It uses Microsoft Edge or Google Chrome to show its window. To take it away, double-click **Remove Homerow**.
 
+## Install on a Mac
+
+The app is called **Homerow Typing** on a Mac, because another Mac app already uses the name Homerow. It has its own window and needs no other browser. It works on Apple and Intel Macs with macOS 13.3 or later, and is tested on macOS 15 and 26.
+
+1. Download [Homerow-Typing-Mac.zip](https://github.com/typicalCisco/homerow/releases/latest/download/Homerow-Typing-Mac.zip) and open it.
+2. Drag **Homerow Typing** into your Applications folder and open it.
+3. Your Mac will say that it could not check the app, because it doesn't come from a developer registered with Apple. Click **Done**, not **Move to Trash**.
+4. Open the Apple menu > **System Settings** > **Privacy & Security**, scroll down to **Security**, and click **Open Anyway**. The button is there for about an hour after step 2.
+5. Confirm, and enter your Mac password if it asks. You do this once for each version you download.
+
+Apple explains [these steps and their risks](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac). If you would rather not, use the [web page](https://typicalcisco.github.io/homerow/).
+To take the app away, drag it from Applications to the Trash. Your results are kept.
+
 ## Install on Linux
 
 You need Chromium, Chrome, Brave, Vivaldi or Edge. Download [Homerow-Linux.tar.gz](https://github.com/typicalCisco/homerow/releases/latest/download/Homerow-Linux.tar.gz), then:
@@ -44,7 +57,7 @@ Open your app launcher and type `homerow`. On Omarchy, the "omarchy" theme copie
 
 ## Your results
 
-They live in `~/.local/share/homerow/profile` on Linux and `%LOCALAPPDATA%\Homerow\profile` on Windows. An update keeps them. The web page keeps its own results in your browser, so clearing that browser's data clears them. **Stats > Save backup** makes a copy.
+They live in `~/.local/share/homerow/profile` on Linux, `%LOCALAPPDATA%\Homerow\profile` on Windows, and `~/Library/WebKit/io.github.typicalcisco.homerow-typing` on a Mac. An update keeps them. The web page keeps its own results in your browser, so clearing that browser's data clears them. **Stats > Save backup** makes a copy.
 
 ## Change it
 
@@ -56,8 +69,8 @@ There is no build step. Edit a file and open `app/index.html` in a browser.
 - `app/js/store.js`: default settings
 - `tools/build-data.py`: which Monkeytype word lists are included
 
-`node --test test/engine.test.js` checks the scoring. `tools/package.sh` and `tools/package-windows.sh` make the downloads.
-To publish a new version, open **Actions > Check and release > Run workflow** on GitHub and give it a number. It tests the app on Windows first, then updates the downloads and the web page.
+`node --test test/engine.test.js` checks the scoring. `tools/package.sh` and `tools/package-windows.sh` make the downloads. `tools/package-mac.sh` makes the Mac one from `mac/`, and only runs on a Mac.
+To publish a new version, open **Actions > Check and release > Run workflow** on GitHub and give it a number. It tests the app on Windows and on Macs first, then updates the downloads and the web page.
 
 ## Made with AI
 

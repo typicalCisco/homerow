@@ -1,7 +1,7 @@
 name: Check and release
 on:
   push:
-    branches: [main]
+    branches: [main, mac-version]
   pull_request:
   workflow_dispatch: # the "Run workflow" button: tests everything, then publishes the downloads and the web page
     inputs:
@@ -53,16 +53,54 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: windows-screenshot, path: windows.png }
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir dist && tools/package-mac.sh dist/Homerow-Typing-Mac.zip "$VERSION" && tools/package-mac.sh --test test-copy && tar -cf test-copy.tar test-copy
+        env: { VERSION: "${{ inputs.version || '0.0.0' }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-download, path: dist }
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-test-copy, path: test-copy.tar }
+  mac-test:
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel] # an Apple Mac and an Intel Mac
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: mac-test-copy }
+      - uses: actions/download-artifact@v4
+        with: { name: mac-download, path: dist }
+      - run: sw_vers && uname -m && tar -xf test-copy.tar
+      - name: Type a test in the test copy, then reopen it
+        run: |
+          node test/window.test.mjs mac-typing.png --mac "test-copy/Homerow Typing.app/Contents/MacOS/Homerow Typing"
+          node test/mac.test.mjs "test-copy/Homerow Typing.app/Contents/MacOS/Homerow Typing"
+      - name: Open the real download and type in it
+        run: test/mac-download.sh dist/Homerow-Typing-Mac.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "mac-screenshots-${{ matrix.os }}", path: "*.png" }
   release:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: [package, windows]
+    needs: [package, windows, mac-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with: { name: downloads, path: dist }
-      - run: gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Homerow $VERSION" --notes "Windows - download Homerow-Windows.zip, extract it, and double-click Install Homerow. Linux - download Homerow-Linux.tar.gz, extract it, and run ./install.sh. The README has the details."
+      - uses: actions/download-artifact@v4
+        with: { name: mac-download, path: dist }
+      - run: gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Homerow $VERSION" --notes "Windows - download Homerow-Windows.zip, extract it, and double-click Install Homerow. Mac - download Homerow-Typing-Mac.zip, open it, and follow READ ME FIRST, because your Mac will warn about the unknown developer. Linux - download Homerow-Linux.tar.gz, extract it, and run ./install.sh. The README has the details."
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
